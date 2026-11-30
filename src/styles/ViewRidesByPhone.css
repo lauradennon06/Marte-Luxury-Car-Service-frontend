@@ -40,6 +40,10 @@
 }
 
 .phone-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
   background-color: #ffffff;
   padding: 2rem;
   border-radius: 8px;
@@ -49,6 +53,11 @@
 
 .form-group {
   margin-bottom: 1.5rem;
+}
+
+.phone-search-form .form-group {
+  min-width: 0;
+  margin: 0;
 }
 
 .form-group label {
@@ -184,5 +193,43 @@
 .ride-details strong {
   font-weight: 600;
   color: var(--text-dark);
+}
+
+.view-rides-content .ride-card {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .view-rides-container {
+    padding: 1rem;
+  }
+
+  .view-rides-content h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  .view-rides-content :is(.phone-search-form, .rides-results, .ride-card) {
+    padding: 1rem;
+  }
+
+  .view-rides-content :is(.phone-search-form, .ride-details) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-rides-content :is(.back-btn, .search-btn, .phone-input) {
+    min-height: 44px;
+    font-size: max(16px, 1rem);
+  }
+
+  .view-rides-content .ride-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .view-rides-content :is(.ride-details p, .ride-status, .ride-date, label) {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
 }
 

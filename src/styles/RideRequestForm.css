@@ -214,20 +214,27 @@
   opacity: 0.6;
 }
 
-.success-message {
-  background-color: #1a4d2e;
-  border: 2px solid #2d7a3d;
-  color: #90ee90;
-  padding: 1.5rem;
+.ride-request-confirmation {
+  background-color: #faf7f5;
+  border: 1px solid var(--primary-beige);
+  border-top: 3px solid var(--dark-grey);
+  color: var(--text-dark);
+  padding: clamp(1rem, 4vw, 2rem);
   border-radius: 4px;
-  margin-bottom: 2rem;
+  margin-top: 1.5rem;
   text-align: center;
-  animation: slideDown 0.3s ease;
 }
 
-.success-message h3 {
+.ride-request-confirmation h3 {
   margin-bottom: 0.5rem;
-  font-size: 1.3rem;
+  color: var(--dark-grey);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+}
+
+.ride-request-confirmation p {
+  max-width: 48ch;
+  margin-inline: auto;
+  line-height: 1.6;
 }
 
 .error-message {

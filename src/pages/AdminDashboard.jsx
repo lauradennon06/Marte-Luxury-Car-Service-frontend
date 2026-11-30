@@ -2,8 +2,15 @@ import { useEffect, useState, Fragment } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useNavigate } from "react-router";
 import "../styles/AdminDashboard.css";
+import DayBeforeConfirmation from "./DayBeforeConfirmation";
 
 const API = import.meta.env.VITE_API;
+const emptySchedule = {
+  first_name: "", last_name: "", phone_number: "", pickup_location: "",
+  dropoff_location: "", pickup_date: "", pickup_time: "", num_passengers: 1,
+  vehicle_type: "Sedan", special_requests: "", flight_information: "",
+  total_cost: "", sms_consent: false, sms_disabled: false,
+};
 
 export default function AdminDashboard() {
   const { user, token } = useAuth();
@@ -17,18 +24,7 @@ export default function AdminDashboard() {
   const [searchType, setSearchType] = useState("phone");
   const [searchValue, setSearchValue] = useState("");
   const [searchResults, setSearchResults] = useState(null);
-  const [scheduleFormData, setScheduleFormData] = useState({
-    first_name: "",
-    last_name: "",
-    phone_number: "",
-    pickup_location: "",
-    dropoff_location: "",
-    pickup_date: "",
-    pickup_time: "",
-    num_passengers: 1,
-    vehicle_type: "Sedan",
-    special_requests: "",
-  });
+  const [scheduleFormData, setScheduleFormData] = useState(emptySchedule);
   const [scheduleError, setScheduleError] = useState(null);
   const [scheduleLoading, setScheduleLoading] = useState(false);
   const [expandedRideId, setExpandedRideId] = useState(null);
@@ -163,6 +159,9 @@ export default function AdminDashboard() {
       setRides(
         rides.map((ride) => (ride.id === rideId ? updatedRide.data : ride)),
       );
+      setSearchResults((results) =>
+        results?.map((ride) => ride.id === rideId ? updatedRide.data : ride) ?? null,
+      );
       setExpandedRideId(null);
     } catch (err) {
       setError(err.message);
@@ -171,8 +170,8 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleCancelRide = async (rideId) => {
-    if (!window.confirm("Cancel this ride? The customer will be notified.")) {
+  const handleCancelRide = async ({ id: rideId, sms_disabled }) => {
+    if (!window.confirm(sms_disabled ? "Cancel this ride without texting the customer?" : "Cancel this ride? The customer will be notified.")) {
       return;
     }
 
@@ -221,7 +220,8 @@ export default function AdminDashboard() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to send price quote");
+        const problem = await response.json();
+        throw new Error(problem.error || "Failed to send price quote");
       }
 
       const updatedRide = await response.json();
@@ -265,10 +265,10 @@ export default function AdminDashboard() {
   };
 
   const handleScheduleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     setScheduleFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
@@ -281,7 +281,7 @@ export default function AdminDashboard() {
       const method = editingRideId ? "PATCH" : "POST";
       const url = editingRideId
         ? `${API}/rides/${editingRideId}`
-        : `${API}/rides`;
+        : `${API}/rides/schedule`;
 
       const response = await fetch(url, {
         method,
@@ -292,14 +292,15 @@ export default function AdminDashboard() {
         body: JSON.stringify(scheduleFormData),
       });
 
+      const result = await response.json();
       if (!response.ok) {
         throw new Error(
-          editingRideId ? "Failed to update ride" : "Failed to schedule ride",
+          result.error || (editingRideId ? "Failed to update ride" : "Failed to schedule ride"),
         );
       }
 
-      const result = await response.json();
       const updatedRide = result.data;
+      setError(result.warning || null);
 
       if (editingRideId) {
         // Update existing ride in state
@@ -313,18 +314,7 @@ export default function AdminDashboard() {
       }
 
       setShowScheduleForm(false);
-      setScheduleFormData({
-        first_name: "",
-        last_name: "",
-        phone_number: "",
-        pickup_location: "",
-        dropoff_location: "",
-        pickup_date: "",
-        pickup_time: "",
-        num_passengers: 1,
-        vehicle_type: "Sedan",
-        special_requests: "",
-      });
+      setScheduleFormData(emptySchedule);
     } catch (err) {
       setScheduleError(err.message);
     } finally {
@@ -350,7 +340,12 @@ export default function AdminDashboard() {
             </button>
             <button
               className="schedule-ride-btn"
-              onClick={() => setShowScheduleForm(true)}
+              onClick={() => {
+                setEditingRideId(null);
+                setScheduleError(null);
+                setScheduleFormData(emptySchedule);
+                setShowScheduleForm(true);
+              }}
             >
               Schedule Ride
             </button>
@@ -460,7 +455,7 @@ export default function AdminDashboard() {
               <table className="rides-table">
                 <thead>
                   <tr>
-                    <th>Client Name</th>
+                    <th>Ride / Client Name</th>
                     <th>Phone</th>
                     <th>Pickup Location</th>
                     <th>Dropoff Location</th>
@@ -478,6 +473,8 @@ export default function AdminDashboard() {
                           <td>
                             <button
                               className="expand-btn"
+                              aria-label={`Ride #${ride.id} details`}
+                              aria-expanded={expandedRideId === ride.id}
                               onClick={() =>
                                 setExpandedRideId(
                                   expandedRideId === ride.id ? null : ride.id,
@@ -486,14 +483,14 @@ export default function AdminDashboard() {
                             >
                               {expandedRideId === ride.id ? "▼" : "▶"}
                             </button>
-                            {ride.first_name} {ride.last_name}
+                            Ride #{ride.id} — {ride.first_name} {ride.last_name}
                           </td>
-                          <td>{ride.phone_number}</td>
-                          <td>{ride.pickup_location}</td>
-                          <td>{ride.dropoff_location}</td>
-                          <td>{formatDate(ride.pickup_date)}</td>
-                          <td>{formatTime(ride.pickup_time)}</td>
-                          <td>
+                          <td data-label="Phone">{ride.phone_number}</td>
+                          <td data-label="Pickup location">{ride.pickup_location}</td>
+                          <td data-label="Drop-off location">{ride.dropoff_location}</td>
+                          <td data-label="Date">{formatDate(ride.pickup_date)}</td>
+                          <td data-label="Pickup time">{formatTime(ride.pickup_time)}</td>
+                          <td data-label="Status">
                             <span
                               className={`status-badge status-${ride.status}`}
                             >
@@ -521,6 +518,10 @@ export default function AdminDashboard() {
                             <td colSpan="8">
                               <div className="ride-details-container">
                                 <div className="ride-details-grid">
+                                  <div className="detail-item">
+                                    <label>Ride Number:</label>
+                                    <span>#{ride.id}</span>
+                                  </div>
                                   <div className="detail-item">
                                     <label>Name:</label>
                                     <span>
@@ -557,6 +558,12 @@ export default function AdminDashboard() {
                                       {ride.vehicle_type || "Not specified"}
                                     </span>
                                   </div>
+                                  {ride.flight_information && (
+                                    <div className="detail-item full-width">
+                                      <label>Flight Information:</label>
+                                      <span>{ride.flight_information}</span>
+                                    </div>
+                                  )}
                                   <div className="detail-item full-width">
                                     <label>Special Requests:</label>
                                     <span>
@@ -572,8 +579,18 @@ export default function AdminDashboard() {
                                       {ride.status}
                                     </span>
                                   </div>
+                                  {ride.total_cost != null && (
+                                    <div className="detail-item">
+                                      <label>Quoted Price:</label>
+                                      <span>${Number(ride.total_cost).toFixed(2)}</span>
+                                    </div>
+                                  )}
+                                  {ride.sms_disabled && <p><strong>Text updates:</strong> Off for this booking</p>}
                                 </div>
                                 <div className="ride-actions">
+                                  {ride.status === "approved" && !ride.sms_disabled && (
+                                    <DayBeforeConfirmation rideId={ride.id} token={token} />
+                                  )}
                                   <button
                                     className="edit-btn"
                                     onClick={() => {
@@ -601,6 +618,7 @@ export default function AdminDashboard() {
                                           ride.vehicle_type || "Sedan",
                                         special_requests:
                                           ride.special_requests || "",
+                                        flight_information: ride.flight_information || "",
                                       });
                                       setEditingRideId(ride.id);
                                       setShowScheduleForm(true);
@@ -609,7 +627,7 @@ export default function AdminDashboard() {
                                   >
                                     Edit Ride
                                   </button>
-                                  {ride.status === "pending" && (
+                                  {["pending", "price_pending"].includes(ride.status) && !ride.square_card_id && !ride.sms_disabled && (
                                     <>
                                       <button
                                         className="price-btn"
@@ -629,6 +647,7 @@ export default function AdminDashboard() {
                                         <div className="price-form-inline">
                                           <input
                                             type="number"
+                                            aria-label="Price quote in dollars"
                                             placeholder="Enter price ($)"
                                             value={priceQuoteAmount}
                                             onChange={(e) =>
@@ -654,7 +673,7 @@ export default function AdminDashboard() {
                                       )}
                                     </>
                                   )}
-                                  {ride.status === "customer_confirmed" && (
+                                  {["pending", "price_pending", "customer_confirmed"].includes(ride.status) && (
                                     <button
                                       className="confirm-btn"
                                       onClick={() => handleConfirmRide(ride.id)}
@@ -667,7 +686,7 @@ export default function AdminDashboard() {
                                   )}
                                   <button
                                     className="cancel-btn"
-                                    onClick={() => handleCancelRide(ride.id)}
+                                    onClick={() => handleCancelRide(ride)}
                                     disabled={actionLoading === ride.id}
                                   >
                                     {actionLoading === ride.id
@@ -695,6 +714,7 @@ export default function AdminDashboard() {
               <h2>{editingRideId ? "Edit Ride" : "Schedule a Ride"}</h2>
               <button
                 className="close-btn"
+                aria-label="Close ride form"
                 onClick={() => {
                   setShowScheduleForm(false);
                   setEditingRideId(null);
@@ -845,6 +865,28 @@ export default function AdminDashboard() {
 
               <div className="form-section">
                 <div className="form-group">
+                  <label htmlFor="flight_information">Flight Information (optional)</label>
+                  <input id="flight_information" name="flight_information" maxLength={200}
+                    placeholder="e.g., Delta DL123, arriving at JFK Terminal 4"
+                    value={scheduleFormData.flight_information} onChange={handleScheduleChange} />
+                </div>
+                {!editingRideId && (
+                  <div className="form-group">
+                    <label>
+                      <input type="checkbox" name="sms_disabled" checked={scheduleFormData.sms_disabled}
+                        onChange={handleScheduleChange} /> Do not send any texts for this booking.
+                    </label>
+                    <label htmlFor="schedule-quote">Price quote ($) {scheduleFormData.sms_disabled ? "(optional, not sent)" : "*"}</label>
+                    <input id="schedule-quote" name="total_cost" type="number" min="0.01"
+                      max="99999999.99" step="0.01" required={!scheduleFormData.sms_disabled} value={scheduleFormData.total_cost}
+                      onChange={handleScheduleChange} />
+                    {!scheduleFormData.sms_disabled && <label>
+                      <input type="checkbox" name="sms_consent" required checked={scheduleFormData.sms_consent}
+                        onChange={handleScheduleChange} /> The customer agreed to receive the quote and ride updates by text.
+                    </label>}
+                  </div>
+                )}
+                <div className="form-group">
                   <label htmlFor="special_requests">Special Requests</label>
                   <textarea
                     id="special_requests"
@@ -876,7 +918,7 @@ export default function AdminDashboard() {
                       : "Scheduling..."
                     : editingRideId
                       ? "Update Ride"
-                      : "Schedule Ride"}
+                      : scheduleFormData.sms_disabled ? "Schedule Ride Without Texts" : "Schedule Ride and Send Quote"}
                 </button>
               </div>
             </form>

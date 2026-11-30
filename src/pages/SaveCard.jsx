@@ -78,7 +78,8 @@ export default function SaveCard() {
         cardRef.current = card;
         setFormReady(true);
       } catch (err) {
-        if (!cancelled) setLoadError(err.message || "Unable to load the card form.");
+        if (!cancelled)
+          setLoadError(err.message || "Unable to load the card form.");
       }
     })();
 
@@ -180,7 +181,7 @@ export default function SaveCard() {
               ? `Your ${saved.brand} card ending in ${saved.last4} is now on file. `
               : "A card is already on file for this ride. "}
             You have not been charged. We will review your booking and text you
-            once it is confirmed.
+            a ride confirmation shortly.
           </p>
         </div>
       </section>
@@ -192,8 +193,8 @@ export default function SaveCard() {
       <div className="save-card-container">
         <h1>Save Your Card</h1>
         <p className="save-card-intro">
-          Hi {ride.first_name}, please save a card on file to accept your quote
-          from Marte Luxury Car Service.
+          Hi {ride.first_name}, save your card on file securely with SQUARE to
+          accept your quote and confirm your ride.
         </p>
 
         <div className="save-card-summary">
@@ -221,13 +222,10 @@ export default function SaveCard() {
               onChange={(e) => setConsent(e.target.checked)}
             />
             <span>
-              I authorize Marte Luxury Car Service LLC to securely save this
-              card on file with Square and to charge it for the agreed fare of
-              ${ride.total_cost} for this ride, in accordance with the{" "}
-              <Link to="/terms" target="_blank">
-                Terms of Service
-              </Link>
-              . My card will not be charged when I save it.
+              I authorize Marte Luxury Car Service LLC to save this card on file
+              with Square. The card will not be charged without your consent. If
+              you have a payment method you prefer to use, let us know in
+              advance.
             </span>
           </label>
 
@@ -243,8 +241,8 @@ export default function SaveCard() {
         </form>
 
         <p className="save-card-note">
-          Your card details are entered into Square&apos;s secure form and are never
-          stored on our servers. Please never text your card details.
+          Your card details are entered into Square&apos;s secure form and are
+          never stored on our servers. Please never text your card details.
         </p>
       </div>
     </section>

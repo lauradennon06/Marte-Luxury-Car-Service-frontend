@@ -13,6 +13,7 @@ export default function RideRequestForm() {
     pickup_time: "",
     vehicle_type: "",
     num_passengers: 1,
+    flight_information: "",
     special_requests: "",
   });
 
@@ -85,6 +86,9 @@ export default function RideRequestForm() {
       };
 
       // Add optional fields only if they have values
+      if (formData.flight_information.trim()) {
+        body.flight_information = formData.flight_information.trim();
+      }
       if (formData.special_requests.trim()) {
         body.special_requests = formData.special_requests;
       }
@@ -101,6 +105,10 @@ export default function RideRequestForm() {
       });
 
       if (!response.ok) {
+        if (response.status === 409) {
+          const { error } = await response.json();
+          throw new Error(error);
+        }
         throw new Error("Failed to request ride");
       }
 
@@ -116,6 +124,7 @@ export default function RideRequestForm() {
         pickup_time: "",
         vehicle_type: "",
         num_passengers: 1,
+        flight_information: "",
         special_requests: "",
       });
 
@@ -314,6 +323,19 @@ export default function RideRequestForm() {
             </div>
 
             <div className="form-group">
+              <label htmlFor="flight_information">Flight Information (optional)</label>
+              <input
+                id="flight_information"
+                name="flight_information"
+                type="text"
+                placeholder="e.g., Delta DL123, arriving at JFK Terminal 4"
+                maxLength={200}
+                value={formData.flight_information}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="form-group">
               <label htmlFor="special_requests">Special Requests</label>
               <textarea
                 id="special_requests"
@@ -333,8 +355,8 @@ export default function RideRequestForm() {
           </form>
 
           {success && (
-            <div className="success-message">
-              <h3>✓ Ride Request Received!</h3>
+            <div className="ride-request-confirmation" role="status">
+              <h3><span aria-hidden="true">✓ </span>Ride Request Received</h3>
               <p>
                 Thank you for choosing Marte Luxury Car Service. We'll contact
                 you shortly to confirm your ride.
