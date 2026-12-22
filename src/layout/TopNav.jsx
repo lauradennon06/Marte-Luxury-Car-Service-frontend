@@ -1,23 +1,11 @@
-import { NavLink, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
+import carIcon from "../assets/icon-car-parts/svg/carparts-16.svg";
 import "../styles/TopNav.css";
 
-const sections = [
-  { id: "about", label: "About Us" },
-  { id: "request-ride", label: "Request Ride" },
-  { id: "contact", label: "Contact Us" },
-];
-
-export default function TopNav() {
+export default function TopNav({ overlay, requestRide }) {
   const { token, logout, user } = useAuth();
   const navigate = useNavigate();
-
-  const scrollTo = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const handleLogout = () => {
     logout();
@@ -25,22 +13,34 @@ export default function TopNav() {
   };
 
   return (
-    <nav className="top-nav">
+    <nav className={`top-nav top-nav-overlay${overlay ? "" : " top-nav-standalone"}`}>
       <ul className="top-nav-menu">
-        {sections.map(({ id, label }) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              className="top-nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollTo(id);
-              }}
-            >
-              {label}
-            </a>
+        {!requestRide && (
+          <li className="top-nav-ride-item">
+            <NavLink to="/request-ride" className="top-nav-link top-nav-ride">
+              <img className="top-nav-ride-car" src={carIcon} alt="" />
+              <span className="top-nav-ride-label">Request Ride</span>
+              <span className="top-nav-ride-arrow" aria-hidden="true" />
+            </NavLink>
           </li>
-        ))}
+        )}
+        {!overlay && (
+          <li>
+            <NavLink to="/" end className="top-nav-link">
+              Home
+            </NavLink>
+          </li>
+        )}
+        <li>
+          <Link to="/#about" className="top-nav-link">
+            About
+          </Link>
+        </li>
+        <li>
+          <NavLink to="/contact" className="top-nav-link">
+            Contact
+          </NavLink>
+        </li>
         <li>
           <NavLink to="/view-rides" className="top-nav-link">
             View Rides

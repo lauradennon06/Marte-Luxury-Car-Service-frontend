@@ -18,6 +18,8 @@
 
 .footer-nav-menu {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   list-style: none;
   gap: 2.5rem;
   padding: 0;

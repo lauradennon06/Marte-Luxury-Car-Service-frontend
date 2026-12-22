@@ -1,19 +1,29 @@
-/* Top nav: transparent so it blends into the hero background */
 .top-nav {
+  padding: 1.5rem 2rem;
+}
+
+.top-nav-overlay {
+  background: rgb(234 231 220 / 30%);
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   z-index: 10;
-  padding: 1.5rem 2rem;
-  background: transparent;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  line-height: 1.3;
+}
+
+.top-nav.top-nav-overlay.top-nav-standalone {
+  position: static;
+  --skyline-tint: rgb(234 231 220 / 55%);
 }
 
 .top-nav-menu {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 3.5rem;
+  gap: 0.75rem 2rem;
   list-style: none;
 }
 
@@ -33,5 +43,135 @@
 
 .top-nav-link:hover {
   opacity: 0.65;
+}
+
+.top-nav-ride-item {
+  margin-inline-end: auto;
+}
+
+.top-nav-ride {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  color: var(--dark-grey);
+  transform-origin: left center;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.top-nav-ride:is(:hover, :focus-visible) {
+  color: #141414;
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-nav-ride {
+    transition: none;
+  }
+
+  .top-nav-ride:is(:hover, :focus-visible) {
+    transform: none;
+  }
+}
+
+.top-nav-ride-car,
+.top-nav-ride-label {
+  filter: drop-shadow(0 0 1px rgb(50 50 50 / 55%));
+}
+
+.top-nav-ride-car {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.top-nav-ride-label {
+  padding: 0.35em 0.65em;
+}
+
+.top-nav-ride-arrow {
+  width: clamp(2.5rem, 6vw, 4.5rem);
+  aspect-ratio: 5 / 2;
+  filter: drop-shadow(0 0 2px rgb(50 50 50 / 38%));
+}
+
+.top-nav-ride-arrow::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background-color: currentColor;
+  mask: url("../assets/hand-drawn-arrows/svg/2.svg") center / 100% auto no-repeat;
+  transform: scaleY(0.55);
+}
+
+.top-nav-overlay .top-nav-menu {
+  gap: 0.5rem clamp(0.5rem, 2vw, 2rem);
+}
+
+.top-nav-overlay .top-nav-link {
+  font-family: var(--home-display-font);
+  font-size: clamp(0.875rem, 3.6vw, 2rem);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: lowercase;
+}
+
+.top-nav-overlay .top-nav-link:not(.top-nav-ride):is(:hover, :focus-visible) {
+  opacity: 1;
+  text-decoration: underline 1px var(--home-coral);
+  text-underline-offset: 0.2em;
+  filter: var(--coral-shadow);
+}
+
+.top-nav-overlay .top-nav-ride {
+  background: rgb(234 231 220 / 15%);
+  color: var(--home-coral);
+  padding: max(16px, 0.55em) max(22px, 1em);
+  gap: 0.7em;
+}
+
+@media (max-width: 55rem) {
+  .top-nav-standalone .top-nav-ride-item {
+    width: 100%;
+    text-align: center;
+  }
+
+  .top-nav-standalone .top-nav-ride {
+    padding: 0.35em;
+    font-size: 1.4rem;
+  }
+}
+
+.top-nav-overlay .top-nav-ride:is(:hover, :focus-visible) {
+  transform: none;
+  text-decoration: none;
+}
+
+.top-nav-overlay .top-nav-ride-car {
+  display: none;
+}
+
+.top-nav-overlay .top-nav-ride::before {
+  content: "";
+  width: 1.2em;
+  height: 0.9em;
+  background: currentColor;
+  mask: url("../assets/map-pin.svg") center / contain no-repeat;
+}
+
+.top-nav-overlay .top-nav-ride-label {
+  padding: 0;
+  color: var(--dark-grey);
+  font: 1.3em/1 var(--home-script-font);
+  filter: none;
+}
+
+.top-nav-overlay .top-nav-ride-arrow {
+  width: 2em;
+  filter: none;
+}
+
+.top-nav-overlay .top-nav-ride-arrow::before {
+  mask: url("../assets/hand-drawn-arrows/svg/4.svg") center / cover no-repeat;
+  transform: none;
 }
 

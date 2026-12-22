@@ -5,6 +5,9 @@
   --text-dark: #323232;
   --text-light: #666666;
   --accent-grey: #707070;
+  --drawn-arrow-shadow: drop-shadow(0 0 1px var(--dark-grey))
+    drop-shadow(0 0 2px rgb(50 50 50 / 65%))
+    drop-shadow(0 0 5px rgb(50 50 50 / 35%));
 }
 
 * {

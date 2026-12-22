@@ -1,32 +1,42 @@
 import { useState } from "react";
+import CtaPhrase from "../components/CtaPhrase";
+import RideAddresses from "../components/RideAddresses";
 import "../styles/RideRequestForm.css";
 
-export default function RideRequestForm() {
-  const [formData, setFormData] = useState({
-    first_name: "",
-    last_name: "",
-    phone_number: "",
-    opt_in_sms: false,
-    pickup_location: "",
-    dropoff_location: "",
-    pickup_date: "",
-    pickup_time: "",
-    vehicle_type: "",
-    num_passengers: 1,
-    flight_information: "",
-    special_requests: "",
-  });
+const initialForm = {
+  first_name: "",
+  last_name: "",
+  phone_number: "",
+  opt_in_sms: false,
+  pickup_location: "",
+  dropoff_location: "",
+  pickup_date: "",
+  pickup_time: "",
+  vehicle_type: "",
+  num_passengers: 1,
+  luggage_count: 0,
+  invoice_delivery: "",
+  invoice_email: "",
+  flight_information: "",
+  special_requests: "",
+};
 
+export default function RideRequestForm() {
+  const [formData, setFormData] = useState(initialForm);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+  const updateField = (name, value) => {
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     }));
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    updateField(name, type === "checkbox" ? checked : value);
   };
 
   const closeErrorModal = () => {
@@ -39,6 +49,10 @@ export default function RideRequestForm() {
     setError(null);
 
     try {
+      if (!formData.pickup_location.trim() || !formData.dropoff_location.trim()) {
+        setError("Select both addresses from the suggestions or enter them manually.");
+        return;
+      }
       // Validate SMS agreement
       if (!formData.opt_in_sms) {
         setError(
@@ -83,7 +97,13 @@ export default function RideRequestForm() {
         pickup_date: formData.pickup_date,
         pickup_time: formData.pickup_time,
         num_passengers: formData.num_passengers,
+        luggage_count: Number(formData.luggage_count),
+        invoice_delivery: formData.invoice_delivery,
       };
+
+      if (formData.invoice_delivery === "email") {
+        body.invoice_email = formData.invoice_email.trim();
+      }
 
       // Add optional fields only if they have values
       if (formData.flight_information.trim()) {
@@ -105,7 +125,7 @@ export default function RideRequestForm() {
       });
 
       if (!response.ok) {
-        if (response.status === 409) {
+        if (response.status === 409 || response.status === 400) {
           const { error } = await response.json();
           throw new Error(error);
         }
@@ -113,20 +133,7 @@ export default function RideRequestForm() {
       }
 
       setSuccess(true);
-      setFormData({
-        first_name: "",
-        last_name: "",
-        phone_number: "",
-        opt_in_sms: false,
-        pickup_location: "",
-        dropoff_location: "",
-        pickup_date: "",
-        pickup_time: "",
-        vehicle_type: "",
-        num_passengers: 1,
-        flight_information: "",
-        special_requests: "",
-      });
+      setFormData(initialForm);
 
       setTimeout(() => setSuccess(false), 5000);
     } catch (err) {
@@ -154,8 +161,15 @@ export default function RideRequestForm() {
       )}
 
       <section id="request-ride" className="ride-request">
+        <p className="ride-intro">
+          Questions about our booking process?
+          <span className="about-more">
+            <span className="cta-arrow" aria-hidden="true" />
+            <CtaPhrase>learn more</CtaPhrase>
+          </span>
+        </p>
         <div className="ride-container">
-          <h2>Request Your Ride</h2>
+          <h1>Request Your Ride</h1>
 
           <form className="ride-form" onSubmit={handleSubmit}>
             <h3>Personal Information</h3>
@@ -229,32 +243,11 @@ export default function RideRequestForm() {
 
             <h3>Trip Details</h3>
 
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="pickup_location">Pickup Location *</label>
-                <input
-                  type="text"
-                  id="pickup_location"
-                  name="pickup_location"
-                  value={formData.pickup_location}
-                  onChange={handleChange}
-                  placeholder="Enter pickup address"
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="dropoff_location">Drop-off Location *</label>
-                <input
-                  type="text"
-                  id="dropoff_location"
-                  name="dropoff_location"
-                  value={formData.dropoff_location}
-                  onChange={handleChange}
-                  placeholder="Enter drop-off address"
-                  required
-                />
-              </div>
-            </div>
+            <RideAddresses
+              pickup={formData.pickup_location}
+              dropoff={formData.dropoff_location}
+              onChange={updateField}
+            />
 
             <div className="form-row">
               <div className="form-group">
@@ -307,6 +300,9 @@ export default function RideRequestForm() {
                   <option value="other">Other</option>
                 </select>
               </div>
+            </div>
+
+            <div className="form-row">
               <div className="form-group">
                 <label htmlFor="num_passengers">Number of Passengers *</label>
                 <input
@@ -316,6 +312,19 @@ export default function RideRequestForm() {
                   min="1"
                   max="10"
                   value={formData.num_passengers}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="luggage_count">Pieces of Luggage *</label>
+                <input
+                  type="number"
+                  id="luggage_count"
+                  name="luggage_count"
+                  min="0"
+                  step="1"
+                  value={formData.luggage_count}
                   onChange={handleChange}
                   required
                 />
@@ -349,8 +358,31 @@ export default function RideRequestForm() {
               ></textarea>
             </div>
 
-            <button type="submit" className="submit-btn" disabled={loading}>
-              {loading ? "Submitting..." : "Request Ride"}
+            <fieldset className="invoice-delivery">
+              <legend>Where should we send your invoice? *</legend>
+              <label>
+                <input type="radio" name="invoice_delivery" value="text" required
+                  checked={formData.invoice_delivery === "text"} onChange={handleChange} />
+                Text message
+              </label>
+              <label>
+                <input type="radio" name="invoice_delivery" value="email" required
+                  checked={formData.invoice_delivery === "email"} onChange={handleChange} />
+                Email
+              </label>
+            </fieldset>
+            {formData.invoice_delivery === "email" && (
+              <div className="form-group">
+                <label htmlFor="invoice_email">Invoice Email Address *</label>
+                <input type="email" id="invoice_email" name="invoice_email"
+                  autoComplete="email" maxLength={254} pattern=".+@.+\..+" required
+                  value={formData.invoice_email} onChange={handleChange} />
+              </div>
+            )}
+
+            <button type="submit" className="cta-btn" disabled={loading}>
+              <span className="cta-arrow" aria-hidden="true" />
+              <CtaPhrase>{loading ? "Submitting..." : "Request Ride"}</CtaPhrase>
             </button>
           </form>
 
@@ -358,7 +390,7 @@ export default function RideRequestForm() {
             <div className="ride-request-confirmation" role="status">
               <h3><span aria-hidden="true">✓ </span>Ride Request Received</h3>
               <p>
-                Thank you for choosing Marte Luxury Car Service. We'll contact
+                Thank you for choosing Marte Luxury Car Service. We&apos;ll contact
                 you shortly to confirm your ride.
               </p>
             </div>

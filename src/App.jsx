@@ -14,16 +14,9 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route
-          index
-          element={
-            <>
-              <HomePage />
-              <RideRequestForm />
-              <Contact />
-            </>
-          }
-        />
+        <Route index element={<HomePage />} />
+        <Route path="/request-ride" element={<RideRequestForm />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/view-rides" element={<ViewRidesByPhone />} />
         <Route path="/save-card/:token" element={<SaveCard />} />
         <Route path="/login" element={<Login />} />

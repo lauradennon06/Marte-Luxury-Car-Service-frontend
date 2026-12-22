@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
+import CtaPhrase from "../components/CtaPhrase";
 import "../styles/SaveCard.css";
 
 const API = import.meta.env.VITE_API;
@@ -144,7 +145,7 @@ export default function SaveCard() {
       <section className="save-card">
         <div className="save-card-container">
           <h1>Save Your Card</h1>
-          <p className="save-card-error">{loadError}</p>
+          <p className="save-card-error" role="alert">{loadError}</p>
         </div>
       </section>
     );
@@ -229,14 +230,15 @@ export default function SaveCard() {
             </span>
           </label>
 
-          {submitError && <p className="save-card-error">{submitError}</p>}
+          {submitError && <p className="save-card-error" role="alert">{submitError}</p>}
 
           <button
             type="submit"
             className="save-card-button"
             disabled={!consent || !formReady || submitting}
           >
-            {submitting ? "Saving…" : "Save Card & Accept Quote"}
+            <span className="cta-arrow" aria-hidden="true" />
+            <CtaPhrase>{submitting ? "Saving…" : "Save Card & Accept Quote"}</CtaPhrase>
           </button>
         </form>
 

@@ -1,6 +1,7 @@
 import { useEffect, useState, Fragment } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useNavigate } from "react-router";
+import CtaPhrase from "../components/CtaPhrase";
 import "../styles/AdminDashboard.css";
 import DayBeforeConfirmation from "./DayBeforeConfirmation";
 
@@ -333,13 +334,14 @@ export default function AdminDashboard() {
           <h1>Admin Dashboard</h1>
           <div className="admin-header-buttons">
             <button
-              className="search-rides-btn"
+              className="cta-btn"
+              aria-expanded={showSearchForm}
               onClick={() => setShowSearchForm(!showSearchForm)}
             >
-              {showSearchForm ? "Hide Search" : "Search Rides"}
+              <CtaPhrase>{showSearchForm ? "Hide Search" : "Search Rides"}</CtaPhrase>
             </button>
             <button
-              className="schedule-ride-btn"
+              className="cta-btn"
               onClick={() => {
                 setEditingRideId(null);
                 setScheduleError(null);
@@ -347,7 +349,8 @@ export default function AdminDashboard() {
                 setShowScheduleForm(true);
               }}
             >
-              Schedule Ride
+              <span className="cta-arrow" aria-hidden="true" />
+              <CtaPhrase>Schedule Ride</CtaPhrase>
             </button>
           </div>
         </div>
@@ -417,18 +420,21 @@ export default function AdminDashboard() {
             <div className="filter-buttons">
               <button
                 className={`filter-btn ${filter === "all" ? "active" : ""}`}
+                aria-pressed={filter === "all"}
                 onClick={() => setFilter("all")}
               >
                 All Rides
               </button>
               <button
                 className={`filter-btn ${filter === "upcoming" ? "active" : ""}`}
+                aria-pressed={filter === "upcoming"}
                 onClick={() => setFilter("upcoming")}
               >
                 Upcoming
               </button>
               <button
                 className={`filter-btn ${filter === "past" ? "active" : ""}`}
+                aria-pressed={filter === "past"}
                 onClick={() => setFilter("past")}
               >
                 Past
@@ -494,7 +500,7 @@ export default function AdminDashboard() {
                             <span
                               className={`status-badge status-${ride.status}`}
                             >
-                              {ride.status}
+                              {ride.status?.replaceAll("_", " ")}
                             </span>
                           </td>
                           <td>
@@ -552,6 +558,20 @@ export default function AdminDashboard() {
                                     <label>Number of Passengers:</label>
                                     <span>{ride.num_passengers}</span>
                                   </div>
+                                  {ride.luggage_count != null && (
+                                    <div className="detail-item">
+                                      <label>Pieces of Luggage:</label>
+                                      <span>{ride.luggage_count}</span>
+                                    </div>
+                                  )}
+                                  {ride.invoice_delivery && (
+                                    <div className="detail-item full-width">
+                                      <label>Invoice Delivery:</label>
+                                      <span>{ride.invoice_delivery === "email"
+                                        ? `Email: ${ride.invoice_email}`
+                                        : `Text: ${ride.phone_number}`}</span>
+                                    </div>
+                                  )}
                                   <div className="detail-item">
                                     <label>Vehicle Type:</label>
                                     <span>
@@ -576,7 +596,7 @@ export default function AdminDashboard() {
                                     <span
                                       className={`status-badge status-${ride.status}`}
                                     >
-                                      {ride.status}
+                                      {ride.status?.replaceAll("_", " ")}
                                     </span>
                                   </div>
                                   {ride.total_cost != null && (

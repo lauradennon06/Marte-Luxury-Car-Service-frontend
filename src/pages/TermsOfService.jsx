@@ -1,9 +1,9 @@
-import "../styles/TermsOfService.css";
+import "../styles/LegalPage.css";
 
 export default function TermsOfService() {
   return (
-    <section id="terms" className="terms">
-      <div className="terms-container">
+    <section id="terms" className="legal-page">
+      <div className="legal-container">
         <h1>Terms of Service</h1>
         <p className="effective-date">
           <strong>Effective Date: September 9, 2026</strong>

@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { NavLink, Link, useNavigate, useLocation } from "react-router";
+import { NavLink, Link, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import "../styles/Footer.css";
 
 export default function Footer() {
   const { token, logout, user } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [showAdminLogin, setShowAdminLogin] = useState(false);
 
   const handleLogout = () => {
@@ -14,56 +13,29 @@ export default function Footer() {
     navigate("/");
   };
 
-  const handleNavClick = (sectionId) => {
-    if (location.pathname !== "/") {
-      navigate(`/#${sectionId}`);
-    } else {
-      const element = document.getElementById(sectionId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-  };
-
   return (
     <footer className="footer">
       <div className="footer-nav-container">
         <ul className="footer-nav-menu">
           <li>
-            <a
-              href="#home"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("home");
-              }}
-              className="footer-nav-link"
-            >
+            <Link to="/" className="footer-nav-link">
               Home
-            </a>
+            </Link>
           </li>
           <li>
-            <a
-              href="#about"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("about");
-              }}
-              className="footer-nav-link"
-            >
+            <Link to="/#about" className="footer-nav-link">
               About
-            </a>
+            </Link>
           </li>
           <li>
-            <a
-              href="#request-ride"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("request-ride");
-              }}
-              className="footer-nav-link"
-            >
+            <NavLink to="/request-ride" className="footer-nav-link">
               Request Ride
-            </a>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/contact" className="footer-nav-link">
+              Contact Us
+            </NavLink>
           </li>
           <li>
             <NavLink to="/view-rides" className="footer-nav-link">

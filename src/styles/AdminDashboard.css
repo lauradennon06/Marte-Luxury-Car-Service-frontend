@@ -1,40 +1,67 @@
-/* Admin Dashboard Styling - Gold colors removed */
 .admin-dashboard {
   min-height: 100vh;
-  padding: 2rem;
-  background-color: var(--primary-beige);
+  padding: clamp(1rem, 3vw, 3rem);
   color: var(--text-dark);
+  font: 1rem/1.5 var(--home-display-font);
+  --slate: var(--dark-blue-gray);
+}
+
+.admin-dashboard :is(button, input, select, textarea, table) {
+  font-family: inherit;
 }
 
 .admin-container {
   max-width: 1400px;
   margin: 0 auto;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  background: rgb(243 240 234 / 93%);
+  box-shadow: 0 12px 40px rgb(50 50 50 / 16%);
 }
 
 .admin-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
   margin-bottom: 2rem;
   padding-bottom: 1.5rem;
-  border-bottom: 2px solid var(--dark-grey);
+  border-bottom: 1px solid var(--primary-beige);
 }
 
 .admin-header h1 {
-  font-size: 2.2rem;
+  font-family: inherit;
+  font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+  line-height: 1.25;
   color: var(--dark-grey);
   margin: 0;
-  font-family: "Playfair Display", serif;
 }
 
 .admin-header-buttons {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
 }
 
-.accounts-btn,
-.schedule-ride-btn,
-.search-rides-btn {
+.admin-header-buttons .cta-btn {
+  background: none;
+  border: none;
+  padding: 0.4em 0.1em;
+  font-family: inherit;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.4;
+  align-self: center;
+  min-height: 44px;
+}
+
+.admin-header-buttons .cta-arrow {
+  width: 1.65em;
+}
+
+.accounts-btn {
   padding: 0.75rem 1.5rem;
   background-color: var(--dark-grey);
   color: var(--primary-beige);
@@ -48,50 +75,108 @@
   letter-spacing: 0.5px;
 }
 
-.accounts-btn:hover,
-.schedule-ride-btn:hover,
-.search-rides-btn:hover {
+.accounts-btn:hover {
   background-color: #4a4a4a;
   transform: translateY(-2px);
 }
 
 .filter-section {
-  margin-bottom: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 .filter-section h2 {
-  font-size: 1.3rem;
+  font-family: inherit;
+  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
   color: var(--dark-grey);
-  margin-bottom: 1rem;
 }
 
 .filter-buttons {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+  flex-wrap: wrap;
 }
 
 .filter-btn {
-  padding: 0.6rem 1.2rem;
-  background-color: #ffffff;
+  padding: 0.4rem 0.2rem;
+  min-height: 44px;
+  background: none;
   color: var(--dark-grey);
-  border: 2px solid var(--dark-grey);
-  border-radius: 2px;
+  border: none;
   cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  font-size: 0.85rem;
+  font: inherit;
+  font-weight: 700;
 }
 
-.filter-btn:hover {
-  background-color: var(--dark-grey);
-  color: var(--primary-beige);
+.filter-btn:hover,
+.filter-btn.active {
+  text-decoration: underline 2px var(--home-coral);
+  text-underline-offset: 0.25em;
 }
 
 .filter-btn.active {
-  background-color: var(--dark-grey);
-  color: var(--primary-beige);
+  text-decoration-thickness: 4px;
+}
+
+.admin-dashboard :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--dark-grey);
+  outline-offset: 3px;
+}
+
+.admin-dashboard .rides-table-wrapper {
+  background: rgb(255 255 255 / 78%);
+  border: none;
+}
+
+.admin-dashboard .rides-table thead {
+  background: var(--home-ivory);
+}
+
+.admin-dashboard .rides-table th {
+  font-size: 1rem;
+  border-bottom-color: var(--home-coral);
+}
+
+.admin-dashboard .rides-table td {
+  color: var(--dark-grey);
+}
+
+.admin-dashboard .ride-details-row {
+  background: var(--warm-ivory);
+  border-top-color: var(--home-coral);
+}
+
+.admin-dashboard .detail-item {
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard .status-badge {
+  padding: 0.3rem 0.8rem;
+  border-radius: 2rem;
+  background: #e4e9ed;
+  color: var(--dark-blue-gray);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-transform: capitalize;
+}
+
+.admin-dashboard :is(.status-pending, .status-price_pending) {
+  background: #f9e6c6;
+  color: #67400e;
+}
+
+.admin-dashboard :is(.status-approved, .status-customer_confirmed) {
+  background: #dcebe1;
+  color: #244e39;
+}
+
+.admin-dashboard .status-cancelled {
+  background: #fae1db;
+  color: #872e27;
 }
 
 .loading,
@@ -237,7 +322,7 @@
 }
 
 .schedule-modal {
-  background-color: #ffffff;
+  background-color: var(--warm-ivory);
   border-radius: 4px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   max-width: 700px;
@@ -253,14 +338,15 @@
   align-items: center;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 2px solid var(--dark-grey);
+  border-bottom: 2px solid var(--home-coral);
 }
 
 .schedule-modal-header h2 {
-  font-size: 1.8rem;
+  font-family: inherit;
+  font-size: clamp(1.375rem, 4vw, 2rem);
+  line-height: 1.3;
   color: var(--dark-grey);
   margin: 0;
-  font-family: "Playfair Display", serif;
 }
 
 .close-btn {
@@ -304,10 +390,10 @@
 }
 
 .form-section h3 {
-  font-size: 1.1rem;
+  font-family: inherit;
+  font-size: 1.25rem;
   color: var(--dark-grey);
   margin: 0 0 0.5rem 0;
-  font-weight: 600;
 }
 
 .form-row {
@@ -326,6 +412,23 @@
   font-weight: 600;
   color: var(--text-dark);
   font-size: 0.9rem;
+}
+
+.schedule-form label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.schedule-form input[type="checkbox"] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--dark-grey);
 }
 
 .schedule-form input,
@@ -401,7 +504,7 @@
 
 /* Search Form Styling */
 .search-form-section {
-  background-color: #ffffff;
+  background: rgb(255 255 255 / 78%);
   padding: 1.5rem;
   border-radius: 4px;
   margin-bottom: 2rem;
@@ -409,7 +512,8 @@
 }
 
 .search-form-section h3 {
-  font-size: 1.2rem;
+  font-family: inherit;
+  font-size: 1.25rem;
   color: var(--dark-grey);
   margin-top: 0;
   margin-bottom: 1.5rem;
@@ -472,7 +576,7 @@
   margin-top: 1rem;
   padding: 0.75rem 1rem;
   background-color: #f0f0f0;
-  border-left: 4px solid var(--dark-grey);
+  border-left: 4px solid var(--home-coral);
   border-radius: 2px;
   font-weight: 500;
   color: var(--text-dark);
@@ -490,8 +594,6 @@
 }
 
 .view-btn,
-.confirm-btn,
-.edit-btn,
 .cancel-btn {
   padding: 0.4rem 0.8rem;
   border: none;
@@ -509,49 +611,6 @@
 
 .view-btn:hover {
   background-color: #5a6270;
-}
-
-.confirm-btn {
-  background-color: #4caf50;
-  color: white;
-  margin-right: 0.5rem;
-}
-
-.confirm-btn:hover:not(:disabled) {
-  background-color: #45a049;
-}
-
-.confirm-btn:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
-}
-
-.day-before-confirmation button {
-  background-color: #234563;
-  color: #fff;
-}
-
-.day-before-confirmation button:hover:not(:disabled) {
-  background-color: #162e43;
-}
-
-.day-before-confirmation button:disabled {
-  background-color: #515c66;
-}
-
-.day-before-confirmation button:focus-visible {
-  outline: 3px solid #234563;
-  outline-offset: 3px;
-}
-
-.edit-btn {
-  background-color: #2196f3;
-  color: white;
-  margin-right: 0.5rem;
-}
-
-.edit-btn:hover {
-  background-color: #0b7dda;
 }
 
 .cancel-btn {
@@ -619,33 +678,52 @@
 
 .ride-actions {
   display: flex;
+  align-items: flex-start;
   gap: 0.75rem;
   padding-top: 1rem;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--primary-beige);
   flex-wrap: wrap;
 }
 
-.price-btn {
-  padding: 0.5rem 1rem;
-  background-color: var(--champagne-accent);
-  color: white;
-  border: none;
-  border-radius: 2px;
+.ride-actions button {
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  background: var(--warm-ivory);
+  color: var(--dark-grey);
+  border: 1px solid #81786f;
+  border-radius: 6px;
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.35;
+  text-transform: none;
   cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 0.85rem;
-  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.price-btn:hover {
-  background-color: #935a29;
-  transform: translateY(-2px);
+.ride-actions .price-btn {
+  background: var(--home-ivory);
 }
 
-.price-btn:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
+.ride-actions :is(.confirm-btn, .submit-price-btn) {
+  background: var(--dark-grey);
+  color: var(--warm-ivory);
+  border-color: var(--dark-grey);
+}
+
+.ride-actions .cancel-btn {
+  color: #872e27;
+  border-color: #ae453c;
+}
+
+.ride-actions button:hover:not(:disabled) {
+  background: var(--dark-blue-gray);
+  border-color: var(--dark-blue-gray);
+  color: white;
+}
+
+.ride-actions .cancel-btn:hover:not(:disabled) {
+  background: #872e27;
+  border-color: #872e27;
 }
 
 .price-form-inline {
@@ -667,25 +745,10 @@
   font-size: 0.9rem;
 }
 
-.submit-price-btn {
-  padding: 0.5rem 1rem;
-  background-color: var(--champagne-accent);
-  color: white;
-  border: none;
-  border-radius: 2px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-}
-
-.submit-price-btn:hover {
-  background-color: #935a29;
-}
-
-.submit-price-btn:disabled {
-  background-color: #ccc;
+.ride-actions button:disabled {
+  background: #e5e2de;
+  border-color: #aca7a1;
+  color: #58534e;
   cursor: not-allowed;
 }
 
@@ -701,44 +764,30 @@
 
   .admin-header {
     flex-direction: column;
-    align-items: flex-start;
+    text-align: center;
     gap: 1rem;
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
   }
 
-  .admin-header h1 {
-    font-size: 1.5rem;
-  }
-
   .admin-header-buttons {
     width: 100%;
-    flex-direction: column;
     gap: 0.75rem;
   }
 
-  .accounts-btn,
-  .schedule-ride-btn,
-  .search-rides-btn {
+  .accounts-btn {
     width: 100%;
     padding: 0.6rem 1rem;
     font-size: 1rem;
   }
 
-  .filter-section h2 {
-    font-size: 1.1rem;
-    margin-bottom: 0.75rem;
+  .filter-section {
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   .filter-buttons {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .filter-btn {
-    width: 100%;
-    padding: 0.5rem 1rem;
-    font-size: 1rem;
+    justify-content: center;
   }
 
   /* Search Form Mobile */
@@ -748,7 +797,6 @@
   }
 
   .search-form-section h3 {
-    font-size: 1.05rem;
     margin-bottom: 1rem;
   }
 
@@ -842,10 +890,6 @@
     border-radius: 12px 12px 0 0;
   }
 
-  .schedule-modal-header h2 {
-    font-size: 1.3rem;
-  }
-
   .close-btn {
     width: 1.8rem;
     height: 1.8rem;
@@ -912,6 +956,7 @@
   /* Actions Mobile */
   .ride-actions {
     flex-direction: column;
+    align-items: stretch;
     gap: 0.5rem;
     padding-top: 0.75rem;
   }
@@ -1000,14 +1045,6 @@
 @media (max-width: 480px) {
   .admin-dashboard {
     padding: 0.75rem;
-  }
-
-  .admin-header h1 {
-    font-size: 1.3rem;
-  }
-
-  .filter-section h2 {
-    font-size: 1rem;
   }
 
   .schedule-modal {

@@ -1,9 +1,9 @@
-import "../styles/PrivacyPolicy.css";
+import "../styles/LegalPage.css";
 
 export default function PrivacyPolicy() {
   return (
-    <section id="privacy" className="privacy">
-      <div className="privacy-container">
+    <section id="privacy" className="legal-page">
+      <div className="legal-container">
         <h1>Privacy Policy</h1>
         <p className="effective-date">
           <strong>Effective Date: September 9, 2026</strong>

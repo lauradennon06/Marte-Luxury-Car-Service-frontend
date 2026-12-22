@@ -1,200 +1,103 @@
-import { useState, useEffect } from "react";
+import { Link } from "react-router";
+import CtaPhrase from "../components/CtaPhrase";
+import airport from "../assets/airport-travel.jpg";
+import executive from "../assets/executive-travel.jpg";
+import wedding from "../assets/wedding-travel.jpg";
+import family from "../assets/family-travel.jpg";
+import suburban from "../assets/suburban.jpg";
+import accessibleVan from "../assets/accessible-van.jpg";
+import security from "../assets/security-travel.jpg";
 import "../styles/HomePage.css";
-import airportImg from "../assets/airport.jpg";
-import businessImg from "../assets/business.jpg";
-import customTripsImg from "../assets/custom.jpg";
-import paymentsImg from "../assets/payments.jpg";
-import calculatorImg from "../assets/wallet.jpg";
-import safetyImg from "../assets/safety.jpg";
-import suburban from "../assets/cars/suburban.png";
-import lsedan from "../assets/cars/Lsedan.png";
-import lsuv from "../assets/cars/LSUV.png";
-import sprintervan from "../assets/cars/sprintervan.png";
 
-const carImages = [suburban, lsedan, lsuv, sprintervan];
+const services = [
+  {
+    photo: airport,
+    alt: "A plane taking off outside an airport terminal",
+    description:
+      "We specialize in airport transportation. From JFK to EWR, we've got you covered.",
+  },
+  {
+    photo: executive,
+    alt: "A passenger working on a laptop in the back seat",
+    description:
+      "We make executive travel easy. Need Wi-Fi? Select vehicles have a hotspot so you can work on the go.",
+  },
+  {
+    photo: wedding,
+    alt: "A groom helping his bride out of a car",
+    description:
+      "Our hourly chauffeur service makes travel simple for weddings, special events, and all-day trips.",
+  },
+  {
+    photo: family,
+    alt: "A child sleeping in a car seat during a family trip",
+    description:
+      "Personalized service comes naturally to us. We want you and your family to feel at home on every ride.",
+  },
+  {
+    photo: suburban,
+    alt: "A black Chevrolet Suburban parked on a tree-lined residential street",
+    description:
+      "Your booking includes a Chevrolet Suburban or a similar SUV. Looking for something different? We can help you find the right vehicle through our network.",
+  },
+  {
+    photo: accessibleVan,
+    alt: "A wheelchair-accessible van with its ramp extended on a street lined with brownstones",
+    description:
+      "Accessibility is our priority. Our chauffeurs and wheelchair-accessible vehicles are here to help you get where you need to go.",
+  },
+  {
+    photo: security,
+    alt: "Two men in suits standing guard beside a black sedan",
+    description:
+      "Get there safely. Ask us about our drivers who are professionally trained to keep you safe.",
+  },
+];
 
 export default function HomePage() {
-  const [currentCarIndex, setCurrentCarIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentCarIndex((prevIndex) => (prevIndex + 1) % carImages.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
   return (
     <>
       {/* Hero Section */}
       <section id="home" className="hero">
         <div className="hero-content">
-          <h1>MARTE LUXURY CAR SERVICE</h1>
-          <p className="tagline">
-            Premium Luxury Transportation in New York City
-          </p>
+          <h1 className="hero-title">
+            <span className="hero-brand-name">Marte</span>{" "}
+            <span className="hero-brand-name">Luxury</span>{" "}
+            <span className="hero-service-name">Car Service</span>
+          </h1>
           <p className="service-coverage">
-            Serving All Five Boroughs of New York City, with service extending
-            throughout New Jersey, Pennsylvania, and Connecticut.
+            <span>New York City</span> <span aria-hidden="true">·</span>{" "}
+            <span>New Jersey</span> <span aria-hidden="true">·</span>{" "}
+            <span>Connecticut</span> <span aria-hidden="true">·</span>{" "}
+            <span>Pennsylvania</span>
           </p>
 
-          <button
-            className="cta-btn"
-            onClick={() =>
-              document
-                .getElementById("request-ride")
-                .scrollIntoView({ behavior: "smooth" })
-            }
-          >
-            Request a Ride
-          </button>
-        </div>
-        <div className="hero-overlay"></div>
-      </section>
-
-      {/* Cars Carousel Section */}
-      <section className="cars-carousel">
-        <div className="carousel-container">
-          <h2 className="cars-heading">A car for every occasion</h2>
-          <h3 className="cars-subheading">
-            luxury sedans, SUVs, sprinter vans and more...
-          </h3>
-          <div className="cars-row">
-            {carImages.map((car, index) => (
-              <a href="#request-ride" key={index} className="carousel-link">
-                <img
-                  src={car}
-                  alt={`Marte Luxury Car ${index + 1}`}
-                  className="carousel-image"
-                />
-              </a>
-            ))}
-          </div>
-          <div className="cars-licensing-grid">
-            <div className="cars-licensing-item">
-              <span className="checkmark">✓</span>
-              <span>TLC Licensed Drivers</span>
-            </div>
-            <div className="cars-licensing-item">
-              <span className="checkmark">✓</span>
-              <span>Background Checks</span>
-            </div>
-            <div className="cars-licensing-item">
-              <span className="checkmark">✓</span>
-              <span>Liability Insurance</span>
-            </div>
-            <div className="cars-licensing-item">
-              <span className="checkmark">✓</span>
-              <span>Inspected Vehicles</span>
-            </div>
-          </div>
+          <Link to="/request-ride" className="cta-btn">
+            <span className="cta-arrow" aria-hidden="true" />
+            <CtaPhrase>Take a Ride With Us</CtaPhrase>
+          </Link>
         </div>
       </section>
 
       {/* About Section */}
-      <section id="about" className="about">
-        <div className="about-container">
-          <div className="about-content">
-            <h2>RELIABLE, SAFE and COMFORTABLE</h2>
-            <p className="about-description">
-              At{" "}
-              <span style={{ fontWeight: 700 }}>Marte Luxury Car Service</span>,
-              every ride is built around experience, trust, and personalized
-              service. Founded by a professional driver with{" "}
-              <span style={{ fontWeight: 700 }}>
-                {" "}
-                more than 12 years of experience
+      <section id="about" className="about" aria-label="About Marte Luxury Car Service">
+        <p className="about-intro">
+          <span className="coral-frame">Marte Luxury Car Service</span> is a
+          premium transportation company serving
+          New York and the greater tri-state area.
+        </p>
+        {services.map(({ photo, alt, description }) => (
+          <div className="about-service" key={photo}>
+            <img src={photo} alt={alt} loading="lazy" />
+            <div>
+              <p>{description}</p>
+              <span className="about-more">
+                <span className="cta-arrow" aria-hidden="true" />
+                <CtaPhrase>learn more</CtaPhrase>
               </span>
-              , we bring a{" "}
-              <span style={{ fontWeight: 700 }}>commitment to safety</span>,
-              reliability, and comfort to every trip. From airport transfers and
-              business travel to family rides and transportation with children,
-              we understand that every client has different needs. Our{" "}
-              <span style={{ fontWeight: 700 }}>
-                trusted network of professional drivers{" "}
-              </span>
-              shares the same{" "}
-              <span style={{ fontWeight: 700 }}>
-                high standards and code of ethics
-              </span>
-              , ensuring you receive the same exceptional level of service every
-              time.
-            </p>
-
-            <div className="features">
-              <div className="feature">
-                <div className="feature-content">
-                  <h3>Upfront Pricing</h3>
-                  <p>
-                    transparent pricing with no hidden fees—know your rate
-                    before you ride
-                  </p>
-                </div>
-                <div className="feature-image">
-                  <img src={calculatorImg} alt="Upfront Pricing" />
-                </div>
-              </div>
-              <div className="feature">
-                <div className="feature-content">
-                  <h3>Airport Transportation</h3>
-                  <p>
-                    stress-free travel to and from all NYC airports, with
-                    attention to timing and flight schedules
-                  </p>
-                </div>
-                <div className="feature-image">
-                  <img src={airportImg} alt="Airport Transportation" />
-                </div>
-              </div>
-              <div className="feature">
-                <div className="feature-content">
-                  <h3>Corporate and Business</h3>
-                  <p>
-                    punctual transportation for for executives, meetings, events
-                    and business travel
-                  </p>
-                </div>
-                <div className="feature-image">
-                  <img src={businessImg} alt="Corporate and Business" />
-                </div>
-              </div>
-              <div className="feature">
-                <div className="feature-content">
-                  <h3>Custom Trips</h3>
-                  <p>
-                    flexible options tailored to your destination and schedule,
-                    hourly rates available
-                  </p>
-                </div>
-                <div className="feature-image">
-                  <img src={customTripsImg} alt="Custom Trips" />
-                </div>
-              </div>
-              <div className="feature">
-                <div className="feature-content">
-                  <h3>Flexible Payments</h3>
-                  <p>
-                    multiple payment options including credit cards, digital
-                    wallets, and cash for your convenience
-                  </p>
-                </div>
-                <div className="feature-image">
-                  <img src={paymentsImg} alt="Flexible Payments" />
-                </div>
-              </div>
-              <div className="feature">
-                <div className="feature-content">
-                  <h3>Safety First</h3>
-                  <p>
-                    all drivers are TLC licensed, with inspected vehicles and
-                    comprehensive liability insurance
-                  </p>
-                </div>
-                <div className="feature-image">
-                  <img src={safetyImg} alt="Safety First" />
-                </div>
-              </div>
             </div>
           </div>
-        </div>
+        ))}
       </section>
     </>
   );
