@@ -9,12 +9,13 @@
   padding: clamp(1rem, 4vw, 3rem);
   background: rgb(243 240 234 / 94%);
   box-shadow: 0 12px 40px rgb(50 50 50 / 16%);
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font: 1rem/1.55 "Lato", sans-serif;
   overflow-wrap: anywhere;
 }
 
 .save-card-container h1 {
+  color: var(--dark-grey);
   font: clamp(2rem, 7vw, 3.5rem)/1.3 var(--home-script-font);
   margin-bottom: 1.5rem;
   text-align: center;
@@ -29,6 +30,16 @@
 
 .save-card-intro {
   margin-bottom: 1.5rem;
+}
+
+.save-card-intro a {
+  color: inherit;
+  text-decoration: underline 2px var(--home-coral);
+  text-underline-offset: 0.2em;
+}
+
+.save-card-intro a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
 }
 
 .save-card-summary {

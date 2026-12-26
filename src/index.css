@@ -2,7 +2,7 @@
 :root {
   --primary-beige: #ddd0c8;
   --dark-grey: #323232;
-  --text-dark: #323232;
+  --text-dark: #000;
   --text-light: #666666;
   --accent-grey: #707070;
   --drawn-arrow-shadow: drop-shadow(0 0 1px var(--dark-grey))

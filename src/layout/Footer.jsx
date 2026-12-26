@@ -1,12 +1,10 @@
-import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import "../styles/Footer.css";
 
-export default function Footer() {
+export default function Footer({ rideLink }) {
   const { token, logout, user } = useAuth();
   const navigate = useNavigate();
-  const [showAdminLogin, setShowAdminLogin] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -15,68 +13,70 @@ export default function Footer() {
 
   return (
     <footer className="footer">
-      <div className="footer-nav-container">
-        <ul className="footer-nav-menu">
-          <li>
-            <Link to="/" className="footer-nav-link">
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link to="/#about" className="footer-nav-link">
-              About
-            </Link>
-          </li>
-          <li>
-            <NavLink to="/request-ride" className="footer-nav-link">
-              Request Ride
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/contact" className="footer-nav-link">
-              Contact Us
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/view-rides" className="footer-nav-link">
-              View Rides
-            </NavLink>
-          </li>
-          {token && user && user.role === "admin" && (
+      <div className="footer-container">
+        <div className="footer-brand">
+          <h2 className="footer-brand-name">Marte Luxury</h2>
+          <p className="footer-tagline">Premium transportation for the discerning traveler</p>
+        </div>
+
+        <nav className="footer-nav-section">
+          <ul className="footer-nav-menu">
             <li>
+              <Link to="/" className="footer-nav-link">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link to="/#about" className="footer-nav-link">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link to={rideLink} className="footer-nav-link">
+                Request Ride
+              </Link>
+            </li>
+            <li>
+              <NavLink to="/contact" className="footer-nav-link">
+                Contact
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/view-rides" className="footer-nav-link">
+                View Rides
+              </NavLink>
+            </li>
+          </ul>
+        </nav>
+
+        {token && (
+          <div className="footer-auth-section">
+            {user?.role === "admin" && (
               <NavLink to="/admin" className="footer-nav-link admin-link">
                 Admin Dashboard
               </NavLink>
-            </li>
-          )}
-          {token && (
-            <li>
-              <button
-                onClick={handleLogout}
-                className="footer-auth-btn logout-btn"
-              >
-                Logout
-              </button>
-            </li>
-          )}
-        </ul>
-      </div>
-      <div
-        className="admin-login-trigger"
-        onMouseEnter={() => setShowAdminLogin(true)}
-        onMouseLeave={() => setShowAdminLogin(false)}
-      >
-        {!token && showAdminLogin && (
-          <NavLink to="/login" className="admin-login-link">
-            Admin Login
-          </NavLink>
+            )}
+            <button onClick={handleLogout} className="footer-auth-btn logout-btn">
+              Logout
+            </button>
+          </div>
         )}
       </div>
-      <div className="footer-content">
-        <p>
-          &copy; 2026 Marte Luxury Car Service LLC |{" "}
-          <Link to="/privacy">Privacy Policy</Link> |{" "}
-          <Link to="/terms">Terms of Service</Link>
+
+      <div className="footer-divider"></div>
+
+      <div className="footer-bottom">
+        <div className="footer-legal">
+          <Link to="/privacy" className="footer-legal-link">
+            Privacy Policy
+          </Link>
+          <span className="footer-legal-separator" aria-hidden="true">·</span>
+          <Link to="/terms" className="footer-legal-link">
+            Terms of Service
+          </Link>
+        </div>
+        <p className="footer-copyright">
+          &copy; 2026 Marte Luxury Car Service LLC
         </p>
       </div>
     </footer>

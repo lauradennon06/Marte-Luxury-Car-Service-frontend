@@ -8,8 +8,14 @@ export default function Layout() {
   const { pathname } = location;
   const homePage = pathname === "/";
   const requestRide = /^\/request-ride\/?$/.test(pathname);
+  const hourly = /^\/hourly-chauffeur-services\/?$/.test(pathname);
+  const security = /^\/security-services\/?$/.test(pathname);
+  const airport = /^\/airport-transportation\/?$/.test(pathname);
+  const rideLink = hourly ? "/request-ride?service=hourly"
+    : airport ? "/request-ride?service=airport-transfer"
+    : security ? "#security-booking" : "/request-ride";
   const standalonePublicPage =
-    requestRide || /^\/(?:contact|view-rides|terms|privacy|save-card\/[^/]+)\/?$/.test(pathname);
+    requestRide || hourly || security || /^\/(?:accessibility|airport-transportation|booking-and-payment|contact|executive-business-travel|our-drivers|our-vehicles|personalized-services|view-rides|terms|privacy|save-card\/[^/]+)\/?$/.test(pathname);
   const adminLayout = pathname === "/login" || /^\/admin(?:\/|$)/.test(pathname);
   const responsiveLayout = adminLayout || standalonePublicPage;
 
@@ -32,12 +38,12 @@ export default function Layout() {
   return (
     <>
       {(homePage || standalonePublicPage) && (
-        <TopNav overlay={homePage} requestRide={requestRide} />
+        <TopNav overlay={homePage} requestRide={requestRide} rideLink={rideLink} />
       )}
       <main className={adminLayout ? "admin-workspace responsive-page" : responsiveLayout ? "responsive-page" : homePage ? "home-page" : undefined}>
         <Outlet />
       </main>
-      <Footer />
+      <Footer rideLink={rideLink} />
     </>
   );
 }

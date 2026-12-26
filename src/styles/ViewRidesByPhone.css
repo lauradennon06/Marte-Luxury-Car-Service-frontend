@@ -2,21 +2,24 @@
 .view-rides-container {
   min-height: inherit;
   padding: clamp(2rem, 7vw, 6rem) 4vw;
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font: 1.25rem/1.4 var(--home-display-font);
 }
 
 .view-rides-content {
   max-width: 800px;
   margin: 0 auto;
-  background: rgb(243 240 234 / 92%);
+  background: rgb(243 240 234 / 95%);
+  border: 1px solid var(--primary-beige);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.75rem 2rem rgb(50 50 50 / 12%);
   padding: clamp(1.25rem, 4vw, 3rem);
 }
 
 .back-btn {
   background-color: transparent;
   border: none;
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -29,32 +32,20 @@
 }
 
 .view-rides-content h1 {
+  color: var(--dark-grey);
   font: clamp(1.65rem, 7vw, 3.75rem)/1.25 var(--home-script-font);
   text-align: center;
   text-transform: lowercase;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.5rem;
 }
 
 .view-rides-subtitle {
-  max-width: 800px;
-  margin: 0 auto 2rem;
-  font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+  max-width: 40ch;
+  margin: 0 auto clamp(1.25rem, 4vw, 2rem);
+  color: var(--text-secondary);
+  font: clamp(1.125rem, 2.5vw, 1.35rem)/1.45 var(--home-display-font);
   text-align: center;
   text-wrap: balance;
-}
-
-.frequent-flyer {
-  font: 2em/1.6 var(--home-script-font);
-}
-
-.rides-ending {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-}
-
-.rides-ending .cta-arrow {
-  width: 2.5em;
 }
 
 .phone-search-form {
@@ -176,24 +167,28 @@
   gap: 1.5rem;
 }
 
-.ride-card {
-  border-top: 2px solid var(--home-coral);
-  padding: 1.5rem;
-  background: rgb(255 255 255 / 70%);
+.view-rides-content .ride-card {
+  border: 1px solid var(--primary-beige);
+  border-left: 3px solid var(--home-coral);
+  border-radius: 0.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: rgb(255 255 255 / 80%);
   font: 1rem/1.5 "Lato", sans-serif;
   overflow-wrap: anywhere;
 }
 
-.ride-header {
+.view-rides-content .ride-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   margin-bottom: 1rem;
   border-bottom: 1px solid var(--primary-beige);
-  padding-bottom: 1rem;
+  padding-bottom: 0.75rem;
 }
 
-.ride-status {
+.view-rides-content .ride-status {
   display: inline-block;
   padding: 0.25rem 0.75rem;
   background-color: var(--dark-grey);
@@ -204,41 +199,45 @@
   text-transform: capitalize;
 }
 
-.ride-date {
+.ride-pickup {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.65rem;
+}
+
+.view-rides-content .ride-date {
   font-size: 0.95rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
 
-.ride-details {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+.ride-time {
+  color: var(--dark-grey);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.ride-details p {
+.view-rides-content .ride-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.view-rides-content .ride-details p {
   margin: 0;
   color: var(--text-dark);
   font-size: 0.95rem;
 }
 
-.ride-details strong {
+.view-rides-content .ride-details strong {
   font-weight: 600;
   color: var(--text-dark);
 }
 
 @media (max-width: 700px) {
-  .ride-card {
-    padding: 1rem;
-  }
-
   .view-rides-content :is(.phone-search-form, .ride-details) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .view-rides-content .ride-header {
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
 
   .view-rides-content :is(.ride-details p, .ride-status, .ride-date) {

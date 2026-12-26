@@ -38,12 +38,18 @@ export default function DayBeforeConfirmation({ rideId, token }) {
       </button>
       {open && (
         <form onSubmit={send} className="schedule-form">
-          <p>Send the customer the itinerary for ride #{rideId}. Both driver fields are optional.</p>
+          <p>Send the customer the itinerary for ride #{rideId}. All fields are optional.</p>
           <label className="form-group">Driver name (optional)
             <input name="driverName" maxLength={100} disabled={sending} />
           </label>
           <label className="form-group">Driver phone (optional)
             <input type="tel" name="driverPhone" maxLength={30} disabled={sending} />
+          </label>
+          <label className="form-group">Vehicle type (optional)
+            <input name="vehicleType" maxLength={60} disabled={sending} />
+          </label>
+          <label className="form-group">License plate number (optional)
+            <input name="plateNumber" maxLength={20} disabled={sending} />
           </label>
           <button className="confirm-btn" disabled={sending}>{sending ? "Sending..." : "Send confirmation text"}</button>
         </form>

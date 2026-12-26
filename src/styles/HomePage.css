@@ -28,11 +28,10 @@
   --home-script-font: "Monarque Signature", "Brush Script MT", cursive;
   --home-ivory: #eae7dc;
   --home-coral: #e85a4f;
-  --coral-shadow: drop-shadow(0 0 0.65px var(--dark-grey))
-    drop-shadow(0 1.5px 1.5px rgb(50 50 50 / 45%));
+  --coral-shadow: drop-shadow(0 0 1px white) drop-shadow(0 0 2px white);
+  --white-shadow: 0 0 2px white, 0 0 4px white;
   --primary-beige: #ddd0c8;
   --dark-grey: #323232;
-  --text-dark: #323232;
   --text-light: #666666;
   --warm-ivory: #f3f0ea;
   --champagne-accent: #a88f68;
@@ -52,6 +51,14 @@ body {
   background-color: var(--primary-beige);
   color: var(--text-dark);
   line-height: 1.8;
+}
+
+.home-page,
+.top-nav:not(.top-nav-standalone) .top-nav-link,
+.home-page + .footer .footer-brand-name,
+.home-page + .footer :is(.footer-nav-link, .footer-legal-link):not(:hover),
+.home-page + .footer .footer-copyright {
+  text-shadow: var(--white-shadow);
 }
 
 .home-page,
@@ -80,6 +87,7 @@ body {
 .save-card,
 .legal-page,
 .admin-dashboard,
+.footer,
 .top-nav.top-nav-standalone {
   --skyline-tint: rgb(221 208 200 / 30%);
   background-color: var(--primary-beige);
@@ -133,7 +141,7 @@ body {
   inset-inline-end: clamp(0.625rem, 2vw, 1.375rem);
   inset-block-start: 0.375rem;
   margin: clamp(1.375rem, 3vw, 2.25rem) 0 clamp(0.75rem, 2vw, 1.5rem);
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font-size: clamp(1.125rem, 3.3vw, 2rem);
   text-wrap: balance;
 }
@@ -144,6 +152,7 @@ body {
 
 .service-coverage [aria-hidden] {
   display: inline-block;
+  text-shadow: none;
   margin-inline: 0.2em;
   color: var(--home-coral);
 }
@@ -208,6 +217,7 @@ body {
 /* About Section */
 .about {
   display: grid;
+  overflow-x: clip;
   text-transform: none;
   justify-content: center;
   grid-template-columns: minmax(0, 70rem);
@@ -216,31 +226,318 @@ body {
   font: clamp(1.375rem, 2.6vw, 2rem)/1.35 var(--home-display-font);
 }
 
-.about-intro {
+.service-page {
+  text-shadow: var(--white-shadow);
+}
+
+.service-page h1 {
+  text-wrap: balance;
+}
+
+.service-intro {
   text-align: center;
   text-wrap: balance;
-  font-size: 1.25em;
 }
 
-.coral-frame {
-  --dot: radial-gradient(circle, var(--home-coral) 2.5px, transparent 3.5px);
-  display: inline-block;
+.service-intro p {
+  max-width: 54rem;
+  margin: 1em auto;
+}
+
+.accessibility-booking.service-intro {
+  color: var(--text-dark);
+  line-height: 1.55;
+  text-align: start;
+  text-wrap: wrap;
+}
+
+.accessibility-booking-copy {
+  max-width: 60ch;
+  margin-inline: auto;
+}
+
+.accessibility-booking ol {
+  padding-inline-start: 1.4em;
+}
+
+.accessibility-booking li + li {
+  margin-block-start: 0.5em;
+}
+
+.accessibility-booking p a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+
+.accessibility-booking .about-booking {
+  margin-inline-start: 0;
+  white-space: normal;
+}
+
+.service-intro .hourly-intro-copy,
+#security-booking > p {
+  font-size: 80%;
+}
+
+.security-photo {
+  display: block;
+  width: min(100%, 32rem);
+  height: auto;
+  margin-inline: auto;
+}
+
+.service-intro .contact-methods-wrapper {
+  font-size: 0.85em;
+}
+
+.service-page h2 {
+  font-size: 1.17em;
+  text-wrap: balance;
+}
+
+.airport-vehicle-options {
+  margin-top: 0.75em;
+  font-size: 0.85em;
+}
+
+.vehicle-card {
+  display: grid;
+  align-items: center;
+  font-size: clamp(1.125rem, 1.6vw, 1.25rem);
+}
+
+.vehicle-preview {
+  width: min(100%, 32rem);
+  justify-self: center;
+}
+
+.vehicle-photo {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.vehicle-photo:focus-visible {
+  outline: 3px solid var(--home-coral);
+  outline-offset: 4px;
+}
+
+.vehicle-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.vehicle-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.vehicle-details > div {
+  overflow: hidden;
+}
+
+.vehicle-details[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.vehicle-card h2 {
+  margin: 0.75em 0 0.4em;
+  font-size: 1.6em;
+}
+
+.vehicle-details p,
+.vehicle-card h3 {
+  margin-top: 0.5em;
+  font-size: 1em;
+}
+
+.vehicle-details ul {
+  columns: 12em;
+  padding-left: 1.1em;
+  column-gap: 2em;
+}
+
+.vehicle-details li {
+  break-inside: avoid;
+}
+
+.vehicle-details li::marker {
+  color: var(--home-coral);
+}
+
+@media (min-width: 52rem) {
+  .vehicle-card {
+    grid-template-columns: 44% 52%;
+    gap: 4%;
+  }
+
+  .vehicle-preview {
+    position: relative;
+    left: 0;
+    z-index: 1;
+  }
+
+  .vehicle-preview:has(.vehicle-photo[aria-expanded="false"]) {
+    left: calc(50% / 0.44 - 50%);
+  }
+
+  .vehicle-card h2 {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vehicle-preview {
+    transition: left 0.4s ease;
+  }
+
+  .vehicle-details {
+    transition: grid-template-rows 0.4s ease, opacity 0.3s ease;
+  }
+}
+
+.vehicle-card,
+.about-service,
+#about > .about-intro,
+section.service-intro {
   position: relative;
-  max-width: 100%;
-  padding: 0.3em 0.65em;
-  background:
-    var(--dot) top / 18px 8px round no-repeat,
-    var(--dot) bottom / 18px 8px round no-repeat;
+  isolation: isolate;
 }
 
-.coral-frame::before {
+.vehicle-card::before,
+.about-service::before,
+#about > .about-intro::before,
+section.service-intro::before {
   content: "";
   position: absolute;
-  inset: 8px 5px;
-  pointer-events: none;
-  background:
-    var(--dot) left / 8px 18px no-repeat space,
-    var(--dot) right / 8px 18px no-repeat space;
+  inset: -0.75rem -50vw;
+  z-index: -1;
+  background-color: rgb(255 248 230 / 40%);
+}
+
+#security-booking::before {
+  background-color: rgb(255 248 230 / 55%);
+}
+
+section.accessibility-booking::before {
+  background-color: var(--warm-ivory);
+  opacity: 0.75;
+}
+
+#about > :is(.about-intro, .about-service)::before {
+  background-color: var(--warm-ivory);
+  opacity: 0.5;
+}
+
+@media (width < 37.5rem) {
+  .service-page .about-service > div {
+    display: contents;
+  }
+
+  .service-page :is(h2, h3) {
+    order: -1;
+  }
+}
+
+#about-title,
+.service-page h1 {
+  color: var(--dark-grey);
+  text-align: center;
+  font: clamp(2rem, 5vw, 4rem)/1.3 var(--home-script-font);
+}
+
+.service-page h1 {
+  font-size: calc(clamp(2rem, 5vw, 4rem) * 0.8);
+}
+
+.about-intro {
+  max-width: 54rem;
+  margin-inline: auto;
+  text-wrap: pretty;
+  line-height: 1.6;
+}
+
+.about-intro p {
+  margin-top: 1em;
+}
+
+#about > .about-intro > p {
+  font-size: 80%;
+}
+
+.about-brand {
+  color: var(--dark-grey);
+  font-family: var(--home-script-font);
+  font-size: 1.375em;
+  display: inline-block;
+  line-height: 1;
+  max-width: 100%;
+}
+
+.about-point {
+  position: relative;
+  display: inline-block;
+  padding: 1.25em 1.7em 0 2.25em;
+  white-space: nowrap;
+}
+
+.about-point::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/point-to-point.svg") center bottom / 100% 100% no-repeat;
+}
+
+.about-explore {
+  color: inherit;
+  text-decoration: none;
+}
+
+.about-booking {
+  color: var(--dark-grey);
+  text-decoration: none;
+  font-family: var(--home-script-font);
+  display: inline-flex;
+  margin-inline-start: 0.35em;
+  align-items: center;
+  gap: 0.2em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.about-booking .cta-phrase {
+  font-size: 1.45em;
+}
+
+.about-booking .cta-arrow {
+  width: 1.6em;
+  transform: rotate(-25deg);
+}
+
+.about-explore {
+  display: block;
+  width: fit-content;
+  margin: 1em auto 0;
+  text-align: center;
+}
+
+.about-explore span:first-child {
+  color: var(--dark-grey);
+  font: 1.7em/1.3 var(--home-script-font);
+}
+
+.about-explore svg {
+  width: 1.35em;
+  margin-left: 0.35em;
+  vertical-align: middle;
+  color: var(--home-coral);
+  filter: var(--coral-shadow);
 }
 
 .about-service {
@@ -249,14 +546,96 @@ body {
   gap: 5vw;
 }
 
+.about.service-page {
+  grid-template-columns: minmax(0, 56rem);
+  gap: calc(clamp(2rem, 5vw, 4rem) * 0.8);
+  padding: calc(clamp(3rem, 7vw, 6rem) * 0.8) calc(10% + 4.8vw);
+  font-size: calc(clamp(1.375rem, 2.6vw, 2rem) * 0.8);
+}
+
+.service-page :is(.service-intro p, .about-intro) {
+  max-width: 43.2rem;
+}
+
+.service-page .about-booking {
+  white-space: normal;
+}
+
+.service-page .about-service {
+  gap: 4vw;
+}
+
+.service-page > :is(.about-service, .vehicle-card, section.service-intro)::before {
+  inset-block: -0.6rem;
+}
+
+.service-page .vehicle-card {
+  font-size: calc(clamp(1.125rem, 1.6vw, 1.25rem) * 0.8);
+}
+
+.service-page .vehicle-preview {
+  width: min(100%, 25.6rem);
+}
+
+.vehicles-intro {
+  font-size: 85%;
+}
+
+.vehicle-preview .about-more {
+  font-size: 1.32em;
+}
+
+.service-page .about-more .cta-arrow {
+  width: calc(clamp(2.875rem, 9.2vw, 6.9rem) * 0.8);
+}
+
+.service-page .booking-step > .booking-step-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.service-page .booking-step > .booking-step-copy {
+  display: block;
+}
+
+.booking-step-label {
+  padding: 0.15em 0.35em;
+}
+
+.service-page .booking-step h2,
+.booking-step-label {
+  margin: 0;
+  color: var(--dark-grey);
+  text-align: center;
+  font: calc(clamp(2.25rem, 5vw, 4rem) * 0.8)/1.3 var(--home-script-font);
+}
+
+.booking-step p {
+  margin-top: 0.5em;
+}
+
 .about-service img {
   width: 100%;
   aspect-ratio: 5 / 4;
   object-fit: cover;
 }
 
+.about-service .driver-assistance {
+  object-position: center 35%;
+}
+
+.about-service .beverage-photo,
+.about-service .suburban-photo,
+.about-service.booking-step img {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
 .about-more {
   display: flex;
+  color: var(--dark-grey);
+  text-decoration: none;
   align-items: center;
   justify-content: flex-end;
   gap: 0.25em;
@@ -265,11 +644,40 @@ body {
 }
 
 @media (min-width: 37.5rem) {
+  .service-page :is(h2, h3) {
+    margin-bottom: 1em;
+  }
+
   .about-service {
     grid-template-columns: 1fr 1fr;
   }
 
   .about-service:nth-of-type(even) img {
     order: 1;
+  }
+
+  .booking-step:nth-of-type(even) .booking-step-photo {
+    order: 1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .about-service {
+    width: 100%;
+    max-width: 56rem;
+    justify-self: center;
+    gap: 3rem;
+    font-size: 1.5rem;
+  }
+
+  .service-page .about-service {
+    max-width: 44.8rem;
+    gap: 2.4rem;
+    font-size: 1.2rem;
+  }
+
+  .service-page .booking-step h2,
+  .booking-step-label {
+    font-size: calc(3rem * 0.8);
   }
 }

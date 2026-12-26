@@ -1,20 +1,21 @@
 /* Ride Request Form Styling */
 .ride-request {
-  padding: clamp(1rem, 4vw, 4rem) 3vw;
-  color: var(--dark-grey);
+  padding: clamp(0.75rem, 2vw, 2rem) 3vw;
+  color: var(--text-dark);
 }
 
 .ride-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: clamp(1rem, 4vw, 3rem);
+  padding: clamp(0.75rem, 2.5vw, 1.75rem);
   background: rgb(243 240 234 / 92%);
   box-shadow: 0 12px 40px rgb(50 50 50 / 16%);
 }
 
 .ride-container h1 {
-  font: clamp(1.65rem, 6.8vw, 3.5rem)/1.15 var(--home-script-font);
-  margin-bottom: 2rem;
+  color: var(--dark-grey);
+  font: calc(clamp(1.65rem, 6.8vw, 3.5rem) * 0.8)/1.15 var(--home-script-font);
+  margin-bottom: 1rem;
   text-align: center;
   text-transform: lowercase;
 }
@@ -25,9 +26,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.4em;
-  font: clamp(1.125rem, 2.5vw, 1.5rem)/1.3 var(--home-display-font);
+  font: calc(clamp(1.125rem, 2.5vw, 1.5rem) * 0.8)/1.3 var(--home-display-font);
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
 }
 
 .ride-intro .about-more {
@@ -82,39 +83,45 @@
 }
 
 .ride-form {
-  font: 1rem/1.5 "Lato", sans-serif;
+  font: 0.8rem/1.5 "Lato", sans-serif;
 }
 
 .ride-form h3 {
-  font: clamp(1.6rem, 4vw, 2rem)/1.2 var(--home-display-font);
-  margin: 2rem 0 1.25rem;
+  font: calc(clamp(1.6rem, 4vw, 2rem) * 0.8)/1.2 var(--home-display-font);
+  margin: 1rem 0 0.75rem;
 }
 
 .ride-form .form-row {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 0 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0 1rem;
 }
 
 .ride-form .form-group {
   min-width: 0;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
 }
 
 .ride-form .form-group label:not(.checkbox-label) {
-  font: 1.25rem/1.3 var(--home-display-font);
+  font: 1rem/1.3 var(--home-display-font);
+  margin-bottom: 0.35rem;
 }
 
 .ride-form .optional-text {
   color: var(--text-secondary);
-  font: 0.875rem "Lato", sans-serif;
+  font: 0.7rem "Lato", sans-serif;
 }
 
 .ride-form .form-group :is(input:not([type="checkbox"]), select, textarea) {
   min-width: 0;
-  min-height: 3rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
   background: rgb(255 255 255 / 85%);
   border: 1px solid #908880;
   font: inherit;
+}
+
+.ride-form .form-group textarea {
+  min-height: 5rem;
 }
 
 .ride-form .form-group :is(input, textarea)::placeholder {
@@ -132,11 +139,21 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  font: 0.925rem/1.5 "Lato", sans-serif;
+  font: 0.74rem/1.5 "Lato", sans-serif;
+  margin-bottom: 0;
+}
+
+.error-modal-close,
+.error-modal h3,
+.ride-request-confirmation [aria-hidden],
+.checkbox-text a,
+.address-toggle,
+.error-modal-content a:hover {
+  text-shadow: var(--white-shadow);
 }
 
 .ride-form .checkbox-text a {
-  color: var(--dark-grey);
+  color: var(--text-dark);
   text-decoration: underline 2px var(--home-coral);
   text-underline-offset: 0.15em;
 }
@@ -146,7 +163,7 @@
   border: none;
   margin-inline: auto;
   text-transform: lowercase;
-  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-size: calc(clamp(1.75rem, 5vw, 2.75rem) * 0.8);
 }
 
 .ride-form .cta-btn:disabled {
@@ -166,18 +183,18 @@
 .address-notice,
 .route-preview,
 .invoice-delivery {
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
 }
 
 .address-notice {
-  font-size: 0.95rem;
+  font-size: 0.76rem;
 }
 
 .address-toggle {
   border: none;
   background: transparent;
   padding: 0.5rem 0;
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font: inherit;
   text-decoration: underline 2px var(--home-coral);
   text-underline-offset: 0.2em;
@@ -197,14 +214,15 @@
 }
 
 .invoice-delivery legend {
-  font: 1.4rem/1.3 var(--home-display-font);
+  font: 1.12rem/1.3 var(--home-display-font);
 }
 
 .invoice-delivery label {
   display: inline-flex;
   align-items: center;
+  min-height: 2.75rem;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem 0.75rem 0;
+  padding: 0.4rem 1rem 0.4rem 0;
   cursor: pointer;
 }
 
@@ -225,7 +243,7 @@
 .form-group label {
   display: block;
   font-size: 0.95rem;
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font-weight: 600;
   margin-bottom: 0.5rem;
   line-height: 1.2;
@@ -334,14 +352,14 @@
 
 .ride-request-confirmation h3 {
   margin-bottom: 0.5rem;
-  color: var(--dark-grey);
-  font: clamp(1.35rem, 3vw, 1.75rem)/1.3 var(--home-display-font);
+  color: var(--text-dark);
+  font: calc(clamp(1.35rem, 3vw, 1.75rem) * 0.8)/1.3 var(--home-display-font);
 }
 
 .ride-request-confirmation p {
   max-width: 48ch;
   margin-inline: auto;
-  font: 1rem/1.6 "Lato", sans-serif;
+  font: 0.8rem/1.6 "Lato", sans-serif;
 }
 
 .error-message {
@@ -413,7 +431,7 @@
 }
 
 .checkbox-text a:hover {
-  color: var(--dark-grey);
+  color: var(--text-dark);
   text-decoration: none;
 }
 
@@ -451,7 +469,7 @@
   color: #d32f2f;
   margin-top: 0;
   margin-bottom: 1rem;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   border: none;
   padding: 0;
 }
@@ -460,13 +478,13 @@
   color: var(--text-dark);
   line-height: 1.6;
   margin-bottom: 1.5rem;
-  font-size: 0.95rem;
+  font-size: 0.76rem;
 }
 
 .error-modal-content {
   color: var(--text-dark);
   line-height: 1.6;
-  font-size: 0.95rem;
+  font-size: 0.76rem;
   margin-bottom: 1.5rem;
 }
 
@@ -475,7 +493,7 @@
   margin-bottom: 1rem;
   color: var(--text-dark);
   line-height: 1.6;
-  font-size: 0.95rem;
+  font-size: 0.76rem;
 }
 
 .error-modal-content p:last-child {
@@ -500,7 +518,7 @@
   right: 0.75rem;
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: 1.6rem;
   color: #999999;
   cursor: pointer;
   padding: 0;
@@ -523,7 +541,7 @@
   color: white;
   border: none;
   border-radius: 4px;
-  font-size: 1rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;

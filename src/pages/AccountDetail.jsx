@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useNavigate, useParams } from "react-router";
+import { formatHourlyDuration } from "../hourlyDuration";
 import "../styles/AccountDetail.css";
 
 const API = import.meta.env.VITE_API;
@@ -205,7 +206,7 @@ export default function AccountDetail() {
                         <th>Phone</th>
                         <th>Email</th>
                         <th>Pickup Location</th>
-                        <th>Dropoff Location</th>
+                        <th>Drop-off / Hourly</th>
                         <th>Date</th>
                         <th>Pickup Time</th>
                         <th>Passengers</th>
@@ -219,7 +220,7 @@ export default function AccountDetail() {
                           <td>{ride.phone_number}</td>
                           <td>{ride.email}</td>
                           <td>{ride.pickup_location}</td>
-                          <td>{ride.dropoff_location}</td>
+                          <td>{ride.hourly_duration ? `Hourly: ${formatHourlyDuration(ride.hourly_duration)}` : ride.dropoff_location}</td>
                           <td>{formatDate(ride.pickup_date)}</td>
                           <td>{formatTime(ride.pickup_time)}</td>
                           <td>{ride.num_passengers}</td>

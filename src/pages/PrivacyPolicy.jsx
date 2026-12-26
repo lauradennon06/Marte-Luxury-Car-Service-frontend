@@ -11,8 +11,8 @@ export default function PrivacyPolicy() {
 
         <div className="privacy-content">
           <p className="intro">
-            Marte Luxury Car Service LLC ("Marte Luxury Car Service," "we,"
-            "us," or "our") respects your privacy and is committed to protecting
+            Marte Luxury Car Service LLC (&quot;Marte Luxury Car Service,&quot; &quot;we,&quot;
+            &quot;us,&quot; or &quot;our&quot;) respects your privacy and is committed to protecting
             the information you provide when using our website and
             transportation services.
           </p>
@@ -35,10 +35,14 @@ export default function PrivacyPolicy() {
               <li>Pickup location</li>
               <li>Drop-off location</li>
               <li>Date and time of your requested ride</li>
+              <li>Service type and, for hourly requests, requested duration</li>
               <li>
-                Other information you voluntarily provide regarding your
-                reservation or transportation needs
+                Vehicle preference, passenger and luggage counts, flight
+                information, and any accessibility or other special requests
+                you share
               </li>
+              <li>Invoice delivery preference and email address if you choose email</li>
+              <li>Your SMS consent choice</li>
             </ul>
             <p>
               We may also collect basic technical information when you use our
@@ -55,7 +59,7 @@ export default function PrivacyPolicy() {
               <li>Process and manage transportation reservations</li>
               <li>Confirm and coordinate your rides</li>
               <li>Contact you regarding your reservation</li>
-              <li>Send booking confirmations and ride reminders</li>
+              <li>Send quotes, booking confirmations, ride reminders, and invoices</li>
               <li>Provide pickup, drop-off, and other ride-related updates</li>
               <li>Respond to questions and customer service requests</li>
               <li>Process payments when applicable</li>
@@ -74,10 +78,11 @@ export default function PrivacyPolicy() {
             </p>
 
             <p>
-              These messages may include booking confirmations, ride reminders,
-              pickup information, schedule changes, driver or vehicle updates,
-              and other information related to your requested transportation
-              service.
+              These messages may include quote and card-save links, booking
+              confirmations, ride reminders, pickup information, schedule
+              changes, driver or vehicle updates, and invoice links if you
+              choose text delivery. Choosing email for invoices does not change
+              how we send ride-related texts.
             </p>
 
             <p>
@@ -92,8 +97,9 @@ export default function PrivacyPolicy() {
             </p>
 
             <p>
-              Consent to receive text messages is not a condition of purchasing
-              or using our transportation services.
+              The online ride request form requires consent to receive
+              ride-related texts. If you prefer not to consent, call or email
+              us to discuss booking without using the online form.
             </p>
 
             <p>
@@ -144,15 +150,25 @@ export default function PrivacyPolicy() {
           <section className="policy-section">
             <h2>Third-Party Services</h2>
             <p>
-              Our website may use third-party services to provide functions such
-              as communications, payment processing, website hosting, analytics,
-              scheduling, or other business services. These providers may
+              Square processes card details you enter to accept a quote. We do
+              not store full card numbers or security codes on our servers. We
+              may retain Square customer and card references, the card brand
+              and last four digits, and related booking records.
+            </p>
+            <p>
+              We use Twilio to send ride-related text messages. If you use
+              address suggestions or view an embedded route map, Google Maps
+              may process the address information used by those features.
+            </p>
+            <p>
+              Our website may use other third-party services for hosting,
+              analytics, scheduling, or other business functions. These providers may
               process information as necessary to provide their services.
             </p>
           </section>
 
           <section className="policy-section">
-            <h2>Children's Privacy</h2>
+            <h2>Children&apos;s Privacy</h2>
             <p>
               Our website and transportation services are not directed toward
               children under the age of 13. We do not knowingly collect personal

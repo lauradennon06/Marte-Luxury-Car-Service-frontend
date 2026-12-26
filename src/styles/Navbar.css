@@ -18,7 +18,7 @@
 .logo {
   font-size: 1.8rem;
   font-weight: 700;
-  color: var(--dark-grey);
+  color: var(--text-dark);
   text-decoration: none;
   letter-spacing: 2px;
   font-family: "Playfair Display", serif;
@@ -51,7 +51,7 @@
 }
 
 .nav-link.admin-link {
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font-weight: 600;
   border: 2px solid var(--dark-grey);
   padding: 0.4rem 1rem;

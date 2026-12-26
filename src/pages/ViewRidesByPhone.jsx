@@ -1,24 +1,23 @@
 import { useState } from "react";
+import { ridesByPickup } from "../rideOrder";
+import { vehicleOptions } from "../vehicleOptions";
+import { formatHourlyDuration } from "../hourlyDuration";
 import CtaPhrase from "../components/CtaPhrase";
 import "../styles/ViewRidesByPhone.css";
 
 const API = import.meta.env.VITE_API;
 
+function formatPickupTime(time) {
+  const [hours, minutes] = time.split(":");
+  const hour = Number(hours);
+  return `${hour % 12 || 12}:${minutes} ${hour < 12 ? "AM" : "PM"}`;
+}
+
 function groupRides(rides) {
-  // Compare pickup dates and times in New York, regardless of the viewer's time zone.
-  const now = new Date().toLocaleString("sv-SE", { timeZone: "America/New_York" });
-  const pickup = (ride) => `${ride.pickup_date.slice(0, 10)} ${ride.pickup_time}`;
-  const upcoming = [];
-  const past = [];
-  for (const ride of rides) {
-    if (pickup(ride) >= now) upcoming.push(ride);
-    else past.push(ride);
-  }
-  const groups = [
-    { title: "Upcoming", rides: upcoming.sort((a, b) => pickup(a).localeCompare(pickup(b))) },
-  ];
+  const { upcoming, past } = ridesByPickup(rides);
+  const groups = [{ title: "Upcoming", rides: upcoming }];
   if (past.length) {
-    groups.push({ title: "Past", rides: past.sort((a, b) => pickup(b).localeCompare(pickup(a))) });
+    groups.push({ title: "Past", rides: past });
   }
   return groups;
 }
@@ -61,15 +60,11 @@ export default function ViewRidesByPhone() {
 
   return (
     <div className="view-rides-container">
-      <p className="view-rides-subtitle">
-        <span className="frequent-flyer">Frequent flyer</span> of ours? Just enter
-        your booking number to view all your upcoming or previous{" "}
-        <span className="rides-ending">
-          rides. <span className="cta-arrow" aria-hidden="true" />
-        </span>
-      </p>
       <div className="view-rides-content">
         <h1>View Your Bookings</h1>
+        <p className="view-rides-subtitle">
+          Enter the phone number you used to book to see your upcoming and past rides.
+        </p>
 
         <form onSubmit={handleSearch} className="phone-search-form">
           <div className="form-group">
@@ -101,24 +96,27 @@ export default function ViewRidesByPhone() {
                   {group.rides.map((ride) => (
                     <div key={ride.id} className="ride-card">
                       <div className="ride-header">
-                        <span className="ride-status">{ride.status}</span>
-                        <span className="ride-date">
-                          {new Date(`${ride.pickup_date.slice(0, 10)}T00:00:00`).toLocaleDateString()}
-                        </span>
+                        <div className="ride-pickup">
+                          <span className="ride-date">
+                            {new Date(`${ride.pickup_date.slice(0, 10)}T00:00:00`).toLocaleDateString("en-US", {
+                              month: "short", day: "numeric", year: "numeric",
+                            })}
+                          </span>
+                          <span className="ride-time">{formatPickupTime(ride.pickup_time)}</span>
+                        </div>
+                        <span className="ride-status">{ride.status?.replaceAll("_", " ")}</span>
                       </div>
                       <div className="ride-details">
                         <p>
                           <strong>From:</strong> {ride.pickup_location}
                         </p>
                         <p>
-                          <strong>To:</strong> {ride.dropoff_location}
+                          <strong>{ride.hourly_duration ? "Hourly Chauffeur:" : "To:"}</strong>{" "}
+                          {ride.hourly_duration ? formatHourlyDuration(ride.hourly_duration) : ride.dropoff_location}
                         </p>
-                        <p>
-                          <strong>Time:</strong> {ride.pickup_time}
-                        </p>
-                        <p>
-                          <strong>Vehicle:</strong> {ride.vehicle_type}
-                        </p>
+                        {(!ride.hourly_duration || ride.vehicle_type) && <p>
+                          <strong>Vehicle:</strong> {vehicleOptions[ride.vehicle_type] || ride.vehicle_type}
+                        </p>}
                         <p>
                           <strong>Passengers:</strong> {ride.num_passengers}
                         </p>

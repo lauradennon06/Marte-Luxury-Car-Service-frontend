@@ -3,25 +3,37 @@
   display: grid;
   place-items: center;
   padding: clamp(2rem, 6vw, 5rem) 4vw;
-  font: clamp(1.125rem, 2.5vw, 1.625rem)/1.4 var(--home-display-font);
+  font: calc(clamp(1.125rem, 2.5vw, 1.625rem) * 0.8)/1.4 var(--home-display-font);
   text-align: center;
 }
 
 .contact-container {
-  width: min(100%, 52rem);
+  width: min(80%, 41.6rem);
   min-width: 0;
-  padding: clamp(1.5rem, 5vw, 4rem) 4vw;
+  padding: calc(clamp(1.5rem, 5vw, 4rem) * 0.8) 3.2vw;
   background: rgb(243 240 234 / 84%);
 }
 
 .contact-intro {
-  font: clamp(2.75rem, 8vw, 5.5rem)/1.2 var(--home-script-font);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 300 / 88;
+  margin-inline: max(-2.4vw, calc((100% - 5.5em) / 2));
+  background: url("../assets/point-to-point.svg") center bottom / 100% auto no-repeat;
+  color: var(--dark-grey);
+  font: calc(clamp(2.75rem, 8vw, 5.5rem) * 0.8)/1.2 var(--home-script-font);
   text-transform: lowercase;
+}
+
+.contact-intro > span {
+  position: relative;
+  left: 3%; /* Center between the car and pin, which have different widths. */
 }
 
 .contact-availability {
   max-width: 38ch;
-  margin: 1rem auto 2rem;
+  margin: 0.8rem auto 1.6rem;
   text-wrap: balance;
 }
 
@@ -36,12 +48,21 @@
   display: grid;
   justify-items: center;
   gap: 0.75rem;
-  color: var(--dark-grey);
+  color: var(--text-dark);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
+.contact-container .contact-methods-wrapper {
+  gap: 1.2rem;
+}
+
+.contact-container .contact-link {
+  gap: 0.6rem;
+}
+
 .contact-action {
+  color: var(--dark-grey);
   display: flex;
   align-items: center;
   gap: 0.25em;
@@ -53,5 +74,5 @@
 }
 
 .contact-link:is(:hover, :focus-visible) .contact-action {
-  filter: var(--coral-shadow);
+  text-shadow: var(--white-shadow);
 }

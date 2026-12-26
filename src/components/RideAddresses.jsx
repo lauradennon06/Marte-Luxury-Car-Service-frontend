@@ -49,7 +49,7 @@ function AddressField({ name, label, value, onChange, placesReady, onError }) {
   );
 }
 
-export default function RideAddresses({ pickup, dropoff, onChange }) {
+export default function RideAddresses({ pickup, dropoff, onChange, pickupOnly = false }) {
   const [status, setStatus] = useState(key ? "loading" : "unavailable");
   const [preview, setPreview] = useState(false);
 
@@ -79,14 +79,14 @@ export default function RideAddresses({ pickup, dropoff, onChange }) {
     <>
       {status === "unavailable" && (
         <p className="address-notice" role="status">
-          Google Maps suggestions are unavailable. Please enter both addresses manually.
+          Google Maps suggestions are unavailable. Please enter {pickupOnly ? "your pickup address" : "both addresses"} manually.
         </p>
       )}
       <div className="form-row">
         <AddressField {...fields} name="pickup_location" label="Pickup" value={pickup} />
-        <AddressField {...fields} name="dropoff_location" label="Drop-off" value={dropoff} />
+        {!pickupOnly && <AddressField {...fields} name="dropoff_location" label="Drop-off" value={dropoff} />}
       </div>
-      {key && pickup.trim() && dropoff.trim() && (
+      {!pickupOnly && key && pickup.trim() && dropoff.trim() && (
         <div className="route-preview">
           <button type="button" className="address-toggle" aria-expanded={preview}
             onClick={() => setPreview(!preview)}>

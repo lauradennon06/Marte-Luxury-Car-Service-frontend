@@ -32,12 +32,10 @@ export default function Login() {
     try {
       await login(formData);
 
-      // Get the token from sessionStorage to check user role
       const token = sessionStorage.getItem("token");
       if (token) {
-        const decoded = jwtDecode(token);
+        jwtDecode(token);
 
-        // Redirect to admin dashboard
         navigate("/admin");
       } else {
         navigate("/");

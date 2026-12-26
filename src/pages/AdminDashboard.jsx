@@ -1,15 +1,23 @@
 import { useEffect, useState, Fragment } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useNavigate } from "react-router";
+import { newestRequests, ridesByPickup } from "../rideOrder";
+import { vehicleOptions } from "../vehicleOptions";
+import { rideServiceTypes } from "../rideServiceTypes";
+import { formatHourlyDuration } from "../hourlyDuration";
 import CtaPhrase from "../components/CtaPhrase";
+import HourlyDurationField from "../components/HourlyDurationField";
 import "../styles/AdminDashboard.css";
 import DayBeforeConfirmation from "./DayBeforeConfirmation";
+import RideReviewRequest from "./RideReviewRequest";
 
 const API = import.meta.env.VITE_API;
 const emptySchedule = {
   first_name: "", last_name: "", phone_number: "", pickup_location: "",
   dropoff_location: "", pickup_date: "", pickup_time: "", num_passengers: 1,
-  vehicle_type: "Sedan", special_requests: "", flight_information: "",
+  service: "point-to-point", hourly_duration: "",
+  vehicle_type: "", special_requests: "", flight_information: "",
+  luggage_count: 0, invoice_delivery: "", invoice_email: "",
   total_cost: "", sms_consent: false, sms_disabled: false,
 };
 
@@ -33,6 +41,7 @@ export default function AdminDashboard() {
   const [editingRideId, setEditingRideId] = useState(null);
   const [priceRideId, setPriceRideId] = useState(null);
   const [priceQuoteAmount, setPriceQuoteAmount] = useState("");
+  const hourlySchedule = scheduleFormData.service === "hourly";
 
   useEffect(() => {
     // Redirect if not admin
@@ -69,31 +78,8 @@ export default function AdminDashboard() {
     fetchRides();
   }, [token]);
 
-  const filterRides = () => {
-    if (filter === "all") return rides;
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    if (filter === "upcoming") {
-      return rides.filter((ride) => {
-        const rideDate = new Date(ride.pickup_date);
-        return rideDate >= today;
-      });
-    }
-
-    if (filter === "past") {
-      return rides.filter((ride) => {
-        const rideDate = new Date(ride.pickup_date);
-        return rideDate < today;
-      });
-    }
-
-    return rides;
-  };
-
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(`${dateString.slice(0, 10)}T00:00:00`).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -110,31 +96,7 @@ export default function AdminDashboard() {
     });
   };
 
-  const filteredRides = filterRides();
-
-  const handleDeleteRide = async (rideId) => {
-    if (!window.confirm("Are you sure you want to delete this ride?")) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API}/rides/${rideId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to delete ride");
-      }
-
-      // Remove the ride from state
-      setRides(rides.filter((ride) => ride.id !== rideId));
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+  const filteredRides = filter === "all" ? newestRequests(rides) : ridesByPickup(rides)[filter];
 
   const handleConfirmRide = async (rideId) => {
     if (!window.confirm("Confirm this ride?")) {
@@ -270,6 +232,8 @@ export default function AdminDashboard() {
     setScheduleFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+      ...(name === "sms_disabled" && checked && prev.invoice_delivery === "text"
+        ? { invoice_delivery: "" } : {}),
     }));
   };
 
@@ -283,6 +247,14 @@ export default function AdminDashboard() {
       const url = editingRideId
         ? `${API}/rides/${editingRideId}`
         : `${API}/rides/schedule`;
+      const { service, hourly_duration, dropoff_location, luggage_count, flight_information, ...details } = scheduleFormData;
+      const trip = service === "hourly"
+        ? { hourly_duration }
+        : {
+            dropoff_location,
+            luggage_count: luggage_count === "" ? undefined : Number(luggage_count),
+            flight_information,
+          };
 
       const response = await fetch(url, {
         method,
@@ -290,7 +262,15 @@ export default function AdminDashboard() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(scheduleFormData),
+        body: JSON.stringify({
+          ...details,
+          ...trip,
+          service_type: editingRideId ? undefined : service,
+          vehicle_type: scheduleFormData.vehicle_type || undefined,
+          invoice_delivery: scheduleFormData.invoice_delivery || undefined,
+          invoice_email: scheduleFormData.invoice_delivery === "email"
+            ? scheduleFormData.invoice_email.trim() : undefined,
+        }),
       });
 
       const result = await response.json();
@@ -305,6 +285,9 @@ export default function AdminDashboard() {
 
       if (editingRideId) {
         // Update existing ride in state
+        setSearchResults(results => results?.map(ride =>
+          ride.id === editingRideId ? updatedRide : ride
+        ) ?? null);
         setRides(
           rides.map((ride) => (ride.id === editingRideId ? updatedRide : ride)),
         );
@@ -464,7 +447,7 @@ export default function AdminDashboard() {
                     <th>Ride / Client Name</th>
                     <th>Phone</th>
                     <th>Pickup Location</th>
-                    <th>Dropoff Location</th>
+                    <th>Drop-off / Hourly</th>
                     <th>Date</th>
                     <th>Pickup Time</th>
                     <th>Status</th>
@@ -493,7 +476,11 @@ export default function AdminDashboard() {
                           </td>
                           <td data-label="Phone">{ride.phone_number}</td>
                           <td data-label="Pickup location">{ride.pickup_location}</td>
-                          <td data-label="Drop-off location">{ride.dropoff_location}</td>
+                          <td data-label="Drop-off / Hourly">
+                            {ride.hourly_duration
+                              ? `Hourly: ${formatHourlyDuration(ride.hourly_duration)}`
+                              : ride.dropoff_location}
+                          </td>
                           <td data-label="Date">{formatDate(ride.pickup_date)}</td>
                           <td data-label="Pickup time">{formatTime(ride.pickup_time)}</td>
                           <td data-label="Status">
@@ -529,6 +516,10 @@ export default function AdminDashboard() {
                                     <span>#{ride.id}</span>
                                   </div>
                                   <div className="detail-item">
+                                    <label>Service Type:</label>
+                                    <span>{rideServiceTypes[ride.service_type ?? (ride.hourly_duration ? "hourly" : "point-to-point")]}</span>
+                                  </div>
+                                  <div className="detail-item">
                                     <label>Name:</label>
                                     <span>
                                       {ride.first_name} {ride.last_name}
@@ -543,8 +534,11 @@ export default function AdminDashboard() {
                                     <span>{ride.pickup_location}</span>
                                   </div>
                                   <div className="detail-item">
-                                    <label>Dropoff Location:</label>
-                                    <span>{ride.dropoff_location}</span>
+                                    <label>{ride.hourly_duration ? "Hourly Chauffeur:" : "Drop-off Location:"}</label>
+                                    <span>
+                                      {ride.hourly_duration ? formatHourlyDuration(ride.hourly_duration) : ride.dropoff_location}
+                                      {ride.hourly_duration === "8+" && " (confirm exact duration with customer)"}
+                                    </span>
                                   </div>
                                   <div className="detail-item">
                                     <label>Date:</label>
@@ -575,7 +569,7 @@ export default function AdminDashboard() {
                                   <div className="detail-item">
                                     <label>Vehicle Type:</label>
                                     <span>
-                                      {ride.vehicle_type || "Not specified"}
+                                      {vehicleOptions[ride.vehicle_type] || ride.vehicle_type || "Not specified"}
                                     </span>
                                   </div>
                                   {ride.flight_information && (
@@ -611,6 +605,11 @@ export default function AdminDashboard() {
                                   {ride.status === "approved" && !ride.sms_disabled && (
                                     <DayBeforeConfirmation rideId={ride.id} token={token} />
                                   )}
+                                  {import.meta.env.VITE_ENABLE_RIDE_REVIEW_SMS === "true" &&
+                                    ["approved", "completed"].includes(ride.status) && !ride.sms_disabled &&
+                                    ridesByPickup([ride]).past.length > 0 && (
+                                      <RideReviewRequest rideId={ride.id} token={token} />
+                                    )}
                                   <button
                                     className="edit-btn"
                                     onClick={() => {
@@ -630,12 +629,17 @@ export default function AdminDashboard() {
                                         last_name: ride.last_name,
                                         phone_number: ride.phone_number,
                                         pickup_location: ride.pickup_location,
-                                        dropoff_location: ride.dropoff_location,
+                                        dropoff_location: ride.dropoff_location ?? "",
+                                        service: ride.service_type ?? (ride.hourly_duration ? "hourly" : "point-to-point"),
+                                        hourly_duration: ride.hourly_duration ?? "",
                                         pickup_date: formattedDate,
                                         pickup_time: formattedTime,
                                         num_passengers: ride.num_passengers,
-                                        vehicle_type:
-                                          ride.vehicle_type || "Sedan",
+                                        vehicle_type: ride.vehicle_type || "",
+                                        luggage_count: ride.luggage_count ?? "",
+                                        invoice_delivery: ride.invoice_delivery || "",
+                                        invoice_email: ride.invoice_email || "",
+                                        sms_disabled: ride.sms_disabled,
                                         special_requests:
                                           ride.special_requests || "",
                                         flight_information: ride.flight_information || "",
@@ -793,6 +797,16 @@ export default function AdminDashboard() {
 
               <div className="form-section">
                 <h3>Trip Details</h3>
+                {!editingRideId && (
+                  <div className="form-group">
+                    <label htmlFor="schedule-service">Service Type</label>
+                    <select id="schedule-service" name="service" value={scheduleFormData.service} onChange={handleScheduleChange}>
+                      {Object.entries(rideServiceTypes).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="pickup_location">Pickup Location *</label>
@@ -806,7 +820,9 @@ export default function AdminDashboard() {
                       required
                     />
                   </div>
-                  <div className="form-group">
+                  {hourlySchedule ? (
+                    <HourlyDurationField value={scheduleFormData.hourly_duration} onChange={handleScheduleChange} />
+                  ) : <div className="form-group">
                     <label htmlFor="dropoff_location">
                       Drop-off Location *
                     </label>
@@ -819,7 +835,7 @@ export default function AdminDashboard() {
                       placeholder="Enter drop-off address"
                       required
                     />
-                  </div>
+                  </div>}
                 </div>
 
                 <div className="form-row">
@@ -849,21 +865,18 @@ export default function AdminDashboard() {
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label htmlFor="vehicle_type">Vehicle Type *</label>
+                    <label htmlFor="vehicle_type">Vehicle Type{!editingRideId && !hourlySchedule && " *"}</label>
                     <select
                       id="vehicle_type"
                       name="vehicle_type"
                       value={scheduleFormData.vehicle_type}
                       onChange={handleScheduleChange}
-                      required
+                      required={!editingRideId && !hourlySchedule}
                     >
-                      <option>Sedan</option>
-                      <option>Luxury Sedan</option>
-                      <option>SUV</option>
-                      <option>Luxury SUV</option>
-                      <option>8 Passenger Sprinter Van</option>
-                      <option>16 Passenger Sprinter Van</option>
-                      <option>Other</option>
+                      <option value="" disabled>Choose a vehicle</option>
+                      {Object.entries(vehicleOptions).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
                     </select>
                   </div>
                   <div className="form-group">
@@ -880,16 +893,22 @@ export default function AdminDashboard() {
                       required
                     />
                   </div>
+                  {!hourlySchedule && <div className="form-group">
+                    <label htmlFor="luggage_count">Pieces of Luggage{!editingRideId && " *"}</label>
+                    <input type="number" id="luggage_count" name="luggage_count"
+                      min="0" step="1" required={!editingRideId}
+                      value={scheduleFormData.luggage_count} onChange={handleScheduleChange} />
+                  </div>}
                 </div>
               </div>
 
               <div className="form-section">
-                <div className="form-group">
+                {!hourlySchedule && <div className="form-group">
                   <label htmlFor="flight_information">Flight Information (optional)</label>
                   <input id="flight_information" name="flight_information" maxLength={200}
                     placeholder="e.g., Delta DL123, arriving at JFK Terminal 4"
                     value={scheduleFormData.flight_information} onChange={handleScheduleChange} />
-                </div>
+                </div>}
                 {!editingRideId && (
                   <div className="form-group">
                     <label>
@@ -906,6 +925,25 @@ export default function AdminDashboard() {
                     </label>}
                   </div>
                 )}
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="invoice_delivery">Invoice Delivery</label>
+                    <select id="invoice_delivery" name="invoice_delivery"
+                      value={scheduleFormData.invoice_delivery} onChange={handleScheduleChange}>
+                      <option value="" disabled={Boolean(editingRideId)}>Not specified</option>
+                      {!scheduleFormData.sms_disabled && <option value="text">Text message</option>}
+                      <option value="email">Email</option>
+                    </select>
+                  </div>
+                  {scheduleFormData.invoice_delivery === "email" && (
+                    <div className="form-group">
+                      <label htmlFor="invoice_email">Invoice Email Address *</label>
+                      <input type="email" id="invoice_email" name="invoice_email"
+                        maxLength={254} pattern=".+@.+\..+" required
+                        value={scheduleFormData.invoice_email} onChange={handleScheduleChange} />
+                    </div>
+                  )}
+                </div>
                 <div className="form-group">
                   <label htmlFor="special_requests">Special Requests</label>
                   <textarea

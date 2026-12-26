@@ -1,6 +1,15 @@
 import { Route, Routes } from "react-router";
 import Layout from "./layout/Layout";
 import HomePage from "./pages/HomePage";
+import OurVehicles from "./pages/OurVehicles";
+import OurDrivers from "./pages/OurDrivers";
+import SecurityServices from "./pages/SecurityServices";
+import AirportTransportation from "./pages/AirportTransportation";
+import ExecutiveBusinessTravel from "./pages/ExecutiveBusinessTravel";
+import HourlyChauffeurServices from "./pages/HourlyChauffeurServices";
+import PersonalizedServices from "./pages/PersonalizedServices";
+import Accessibility from "./pages/Accessibility";
+import BookingAndPayment from "./pages/BookingAndPayment";
 import RideRequestForm from "./pages/RideRequestForm";
 import Contact from "./pages/Contact";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -15,6 +24,15 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
+        <Route path="/airport-transportation" element={<AirportTransportation />} />
+        <Route path="/executive-business-travel" element={<ExecutiveBusinessTravel />} />
+        <Route path="/hourly-chauffeur-services" element={<HourlyChauffeurServices />} />
+        <Route path="/personalized-services" element={<PersonalizedServices />} />
+        <Route path="/accessibility" element={<Accessibility />} />
+        <Route path="/our-vehicles" element={<OurVehicles />} />
+        <Route path="/our-drivers" element={<OurDrivers />} />
+        <Route path="/security-services" element={<SecurityServices />} />
+        <Route path="/booking-and-payment" element={<BookingAndPayment />} />
         <Route path="/request-ride" element={<RideRequestForm />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/view-rides" element={<ViewRidesByPhone />} />

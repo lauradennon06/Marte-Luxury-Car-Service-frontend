@@ -38,7 +38,7 @@
 
 .auth-card h1 {
   font-size: 2.2rem;
-  color: var(--dark-grey);
+  color: var(--text-dark);
   text-align: center;
   margin-bottom: 0.5rem;
   letter-spacing: 1px;
@@ -66,7 +66,7 @@
 }
 
 .form-group label {
-  color: var(--dark-grey);
+  color: var(--text-dark);
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -135,13 +135,14 @@
 }
 
 .link-text {
-  color: var(--dark-grey);
+  color: var(--text-dark);
   text-decoration: none;
   font-weight: 600;
   transition: color 0.3s ease;
 }
 
 .link-text:hover {
+  text-shadow: var(--white-shadow);
   color: #e8c547;
   text-decoration: underline;
 }

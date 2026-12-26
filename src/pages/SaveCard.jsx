@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import CtaPhrase from "../components/CtaPhrase";
+import { formatHourlyDuration } from "../hourlyDuration";
 import "../styles/SaveCard.css";
 
 const API = import.meta.env.VITE_API;
@@ -145,7 +146,9 @@ export default function SaveCard() {
       <section className="save-card">
         <div className="save-card-container">
           <h1>Save Your Card</h1>
-          <p className="save-card-error" role="alert">{loadError}</p>
+          <p className="save-card-error" role="alert">
+            {loadError}
+          </p>
         </div>
       </section>
     );
@@ -194,8 +197,11 @@ export default function SaveCard() {
       <div className="save-card-container">
         <h1>Save Your Card</h1>
         <p className="save-card-intro">
-          Hi {ride.first_name}, save your card on file securely with SQUARE to
-          accept your quote and confirm your ride.
+          Hi {ride.first_name},{" "}
+          <a href="https://squareup.com/us/en" target="_blank" rel="noopener noreferrer">
+            Square
+          </a>{" "}
+          will hold your card on file to accept your quote and confirm your ride.
         </p>
 
         <div className="save-card-summary">
@@ -203,7 +209,10 @@ export default function SaveCard() {
             <span>From</span> {ride.pickup_location}
           </div>
           <div>
-            <span>To</span> {ride.dropoff_location}
+            <span>{ride.hourly_duration ? "Requested hours" : "To"}</span>{" "}
+            {ride.hourly_duration
+              ? formatHourlyDuration(ride.hourly_duration)
+              : ride.dropoff_location}
           </div>
           <div>
             <span>When</span> {pickupDate} at {ride.pickup_time}
@@ -230,7 +239,11 @@ export default function SaveCard() {
             </span>
           </label>
 
-          {submitError && <p className="save-card-error" role="alert">{submitError}</p>}
+          {submitError && (
+            <p className="save-card-error" role="alert">
+              {submitError}
+            </p>
+          )}
 
           <button
             type="submit"
@@ -238,7 +251,9 @@ export default function SaveCard() {
             disabled={!consent || !formReady || submitting}
           >
             <span className="cta-arrow" aria-hidden="true" />
-            <CtaPhrase>{submitting ? "Saving…" : "Save Card & Accept Quote"}</CtaPhrase>
+            <CtaPhrase>
+              {submitting ? "Saving…" : "Save Card & Accept Quote"}
+            </CtaPhrase>
           </button>
         </form>
 
