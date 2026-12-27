@@ -13,6 +13,30 @@ import RideReviewRequest from "./RideReviewRequest";
 import MessageOutbox from "./MessageOutbox";
 
 const API = import.meta.env.VITE_API;
+
+function SquareCustomer({ id }) {
+  const [feedback, setFeedback] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(id);
+      setFeedback("Copied.");
+    } catch {
+      setFeedback("Could not copy. Select the customer ID and copy it manually.");
+    }
+  }
+
+  return (
+    <div className="detail-item full-width">
+      <label>Square Customer ID:</label>
+      <span style={{ overflowWrap: "anywhere" }}>{id}</span>
+      <div>
+        <button type="button" className="view-btn" onClick={copy}>Copy customer ID</button>
+        {" "}<span role="status">{feedback}</span>
+      </div>
+    </div>
+  );
+}
+
 function quoteMessage(result) {
   if (result.warning) return result.warning;
   if (result.delivery === "simulated") return "Quote saved. Message simulated in the outbox; no SMS sent.";
@@ -113,12 +137,16 @@ export default function AdminDashboard() {
 
   const filteredRides = filter === "all" ? newestRequests(rides) : ridesByPickup(rides)[filter];
 
-  const handleConfirmRide = async (rideId) => {
-    if (!window.confirm("Confirm this ride?")) {
+  const handleRideStatus = async (rideId, status) => {
+    const completing = status === "completed";
+    if (!window.confirm(completing
+      ? `Mark ride #${rideId} as completed? No card will be charged. Create the invoice manually in Square.`
+      : "Confirm this ride?")) {
       return;
     }
 
     setActionLoading(rideId);
+    setError(null);
     try {
       const response = await fetch(`${API}/rides/${rideId}/status`, {
         method: "PATCH",
@@ -126,11 +154,13 @@ export default function AdminDashboard() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ status: "approved" }),
+        body: JSON.stringify({ status }),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to confirm ride");
+        throw new Error(completing
+          ? "Could not complete this ride. Refresh and check its status and pickup time."
+          : "Failed to confirm ride");
       }
 
       const updatedRide = await response.json();
@@ -140,7 +170,7 @@ export default function AdminDashboard() {
       setSearchResults((results) =>
         results?.map((ride) => ride.id === rideId ? updatedRide.data : ride) ?? null,
       );
-      setExpandedRideId(null);
+      if (!completing) setExpandedRideId(null);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -612,6 +642,19 @@ export default function AdminDashboard() {
                                       {ride.status?.replaceAll("_", " ")}
                                     </span>
                                   </div>
+                                  <div className="detail-item">
+                                    <label>Payment Status:</label>
+                                    <span>{ride.paid_status?.replaceAll("_", " ") || "Not recorded"}</span>
+                                  </div>
+                                  {ride.square_customer_id && (
+                                    <SquareCustomer key={ride.square_customer_id} id={ride.square_customer_id} />
+                                  )}
+                                  {ride.card_last4 && (
+                                    <div className="detail-item">
+                                      <label>Saved Card:</label>
+                                      <span>{ride.card_brand?.replaceAll("_", " ") || "Card"} ending in {ride.card_last4}</span>
+                                    </div>
+                                  )}
                                   {ride.total_cost != null && (
                                     <div className="detail-item">
                                       <label>Quoted Price:</label>
@@ -621,6 +664,16 @@ export default function AdminDashboard() {
                                   {ride.sms_disabled && <p><strong>Text updates:</strong> Off for this booking</p>}
                                 </div>
                                 <div className="ride-actions">
+                                  {ride.status === "approved" && ride.can_complete === true && (
+                                    <button
+                                      type="button"
+                                      className="confirm-btn"
+                                      onClick={() => handleRideStatus(ride.id, "completed")}
+                                      disabled={actionLoading === ride.id}
+                                    >
+                                      {actionLoading === ride.id ? "Processing..." : "Complete Ride"}
+                                    </button>
+                                  )}
                                   {ride.status === "approved" && !ride.sms_disabled && (
                                     <DayBeforeConfirmation rideId={ride.id} token={token} />
                                   )}
@@ -722,7 +775,7 @@ export default function AdminDashboard() {
                                   {["pending", "price_pending", "customer_confirmed"].includes(ride.status) && (
                                     <button
                                       className="confirm-btn"
-                                      onClick={() => handleConfirmRide(ride.id)}
+                                      onClick={() => handleRideStatus(ride.id, "approved")}
                                       disabled={actionLoading === ride.id}
                                     >
                                       {actionLoading === ride.id
