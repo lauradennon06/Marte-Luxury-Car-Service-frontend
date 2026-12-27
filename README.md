@@ -46,6 +46,11 @@ the card page loads a fresh document, including navigation back to Maps.
 
 ## Usage
 
+Each new customer request or administrator-scheduled ride has its own submission
+ID. Retry an unchanged request in the same open form after an uncertain response.
+Starting a new form or changing the booking creates a new submission, even for
+the same customer. Duplicate protection requires backend migration 012.
+
 The customer form submits explicit SMS consent. In the hosted staging admin
 dashboard, use **Save & Simulate**, then expand **Message Outbox**. Retry only
 missing simulations. **Open Test Link** opens an admin-only, read-only preview

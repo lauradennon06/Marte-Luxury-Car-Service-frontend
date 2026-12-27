@@ -1,4 +1,5 @@
-import { useEffect, useState, Fragment } from "react";
+import { useEffect, useRef, useState, Fragment } from "react";
+import { rideSubmission } from "../rideSubmission";
 import { useAuth } from "../auth/AuthContext";
 import { Navigate } from "react-router";
 import { newestRequests, ridesByPickup } from "../rideOrder";
@@ -69,6 +70,7 @@ export default function AdminDashboard() {
   const [scheduleFormData, setScheduleFormData] = useState(emptySchedule);
   const [scheduleError, setScheduleError] = useState(null);
   const [scheduleLoading, setScheduleLoading] = useState(false);
+  const submission = useRef(null);
   const [expandedRideId, setExpandedRideId] = useState(null);
   const [actionLoading, setActionLoading] = useState(null);
   const [editingRideId, setEditingRideId] = useState(null);
@@ -285,6 +287,7 @@ export default function AdminDashboard() {
 
   const handleScheduleSubmit = async (e) => {
     e.preventDefault();
+    if (scheduleLoading) return;
     setScheduleLoading(true);
     setScheduleError(null);
 
@@ -302,21 +305,23 @@ export default function AdminDashboard() {
             flight_information,
           };
 
+      const body = {
+        ...details,
+        ...trip,
+        service_type: editingRideId ? undefined : service,
+        vehicle_type: scheduleFormData.vehicle_type || undefined,
+        invoice_delivery: scheduleFormData.invoice_delivery || undefined,
+        invoice_email: scheduleFormData.invoice_delivery === "email"
+          ? scheduleFormData.invoice_email.trim() : undefined,
+      };
+      if (!editingRideId) submission.current = rideSubmission(body, submission.current);
       const response = await fetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          ...details,
-          ...trip,
-          service_type: editingRideId ? undefined : service,
-          vehicle_type: scheduleFormData.vehicle_type || undefined,
-          invoice_delivery: scheduleFormData.invoice_delivery || undefined,
-          invoice_email: scheduleFormData.invoice_delivery === "email"
-            ? scheduleFormData.invoice_email.trim() : undefined,
-        }),
+        body: editingRideId ? JSON.stringify(body) : submission.current.body,
       });
 
       const result = await response.json();
@@ -340,8 +345,8 @@ export default function AdminDashboard() {
         );
         setEditingRideId(null);
       } else {
-        // Add new ride to beginning of list
-        setRides([updatedRide, ...rides]);
+        submission.current = null;
+        setRides(current => [updatedRide, ...current.filter(ride => ride.id !== updatedRide.id)]);
       }
 
       setShowScheduleForm(false);
@@ -374,6 +379,7 @@ export default function AdminDashboard() {
               onClick={() => {
                 setEditingRideId(null);
                 setScheduleError(null);
+                submission.current = null;
                 setScheduleFormData(emptySchedule);
                 setShowScheduleForm(true);
               }}

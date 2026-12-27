@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { rideSubmission } from "../rideSubmission";
 import { Link, useSearchParams } from "react-router";
 import CtaPhrase from "../components/CtaPhrase";
 import RideAddresses from "../components/RideAddresses";
@@ -39,6 +40,7 @@ export default function RideRequestForm() {
   const hourly = service === "hourly";
   const [formData, setFormData] = useState(initialForm);
   const [loading, setLoading] = useState(false);
+  const submission = useRef(null);
   const [submittedService, setSubmittedService] = useState(null);
   const [error, setError] = useState(null);
   const [minDate, minTime] = earliestPickup().split(" ");
@@ -61,6 +63,7 @@ export default function RideRequestForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
 
@@ -134,12 +137,13 @@ export default function RideRequestForm() {
         if (formData.special_requests.trim()) body.special_requests = formData.special_requests;
       }
 
+      submission.current = rideSubmission(body, submission.current);
       const response = await fetch(`${import.meta.env.VITE_API}/rides`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(body),
+        body: submission.current.body,
       });
 
       if (!response.ok) {
@@ -150,6 +154,7 @@ export default function RideRequestForm() {
         throw new Error("Failed to request ride");
       }
 
+      submission.current = null;
       setSubmittedService(service);
       setFormData(initialForm);
 
