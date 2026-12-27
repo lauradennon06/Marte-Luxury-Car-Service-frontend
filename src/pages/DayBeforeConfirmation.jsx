@@ -21,8 +21,11 @@ export default function DayBeforeConfirmation({ rideId, token }) {
         const body = response.headers.get("content-type")?.includes("application/json") ? await response.json() : {};
         throw new Error(body.error || "Unable to send confirmation. Check the messaging log before retrying.");
       }
+      const result = await response.json();
       setOpen(false);
-      setFeedback(`Day-before text submitted for ride #${rideId}.`);
+      setFeedback(result.delivery === "simulated"
+        ? `Day-before confirmation simulated for ride #${rideId}. No SMS was sent. Refresh the Message Outbox to view it.`
+        : `Day-before text submitted for ride #${rideId}.`);
     } catch (error) {
       setFeedback(error.message);
     } finally {
