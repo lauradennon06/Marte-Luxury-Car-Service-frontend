@@ -115,6 +115,7 @@ export default function RideRequestForm() {
         first_name: formData.first_name,
         last_name: formData.last_name,
         phone_number: formData.phone_number,
+        sms_consent: formData.opt_in_sms,
         pickup_location: formData.pickup_location,
         pickup_date: formData.pickup_date,
         pickup_time: formData.pickup_time,

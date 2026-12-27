@@ -18,6 +18,7 @@ import Login from "./auth/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import ViewRidesByPhone from "./pages/ViewRidesByPhone";
 import SaveCard from "./pages/SaveCard";
+import { QuotePreview } from "./pages/MessageOutbox";
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/view-rides" element={<ViewRidesByPhone />} />
         <Route path="/save-card/:token" element={<SaveCard />} />
+        <Route path="/save-card" element={<QuotePreview />} />
         <Route path="/login" element={<Login />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />

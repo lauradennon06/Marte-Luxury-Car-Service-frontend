@@ -10,8 +10,16 @@ import HourlyDurationField from "../components/HourlyDurationField";
 import "../styles/AdminDashboard.css";
 import DayBeforeConfirmation from "./DayBeforeConfirmation";
 import RideReviewRequest from "./RideReviewRequest";
+import MessageOutbox from "./MessageOutbox";
 
 const API = import.meta.env.VITE_API;
+function quoteMessage(result) {
+  if (result.warning) return result.warning;
+  if (result.delivery === "simulated") return "Quote saved. Message simulated in the outbox; no SMS sent.";
+  if (result.delivery === "accepted") return "Quote saved. Twilio accepted the message; delivery is not confirmed.";
+  return "Quote unchanged. No duplicate message created.";
+}
+
 const emptySchedule = {
   first_name: "", last_name: "", phone_number: "", pickup_location: "",
   dropoff_location: "", pickup_date: "", pickup_time: "", num_passengers: 1,
@@ -41,6 +49,9 @@ export default function AdminDashboard() {
   const [editingRideId, setEditingRideId] = useState(null);
   const [priceRideId, setPriceRideId] = useState(null);
   const [priceQuoteAmount, setPriceQuoteAmount] = useState("");
+  const [stagingOutbox, setStagingOutbox] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [quoteNotice, setQuoteNotice] = useState("");
   const hourlySchedule = scheduleFormData.service === "hourly";
 
   useEffect(() => {
@@ -52,6 +63,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (!token) return;
+    let active = true;
 
     const fetchRides = async () => {
       try {
@@ -67,16 +79,19 @@ export default function AdminDashboard() {
         }
 
         const data = await response.json();
+        if (!active) return;
         setRides(data.data || []);
+        setStagingOutbox(data.stagingOutbox === true);
       } catch (err) {
-        setError(err.message);
+        if (active) setError(err.message);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchRides();
-  }, [token]);
+    return () => { active = false; };
+  }, [token, revision]);
 
   const formatDate = (dateString) => {
     return new Date(`${dateString.slice(0, 10)}T00:00:00`).toLocaleDateString("en-US", {
@@ -165,21 +180,22 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleSendPrice = async (rideId) => {
-    if (!priceQuoteAmount || isNaN(parseFloat(priceQuoteAmount))) {
+  const handleSendPrice = async (ride) => {
+    if (!/^\d{1,8}(\.\d{1,2})?$/.test(priceQuoteAmount) || Number(priceQuoteAmount) <= 0) {
       setError("Please enter a valid price amount");
       return;
     }
 
-    setActionLoading(rideId);
+    setActionLoading(ride.id);
+    setQuoteNotice("");
     try {
-      const response = await fetch(`${API}/rides/${rideId}/send-price`, {
+      const response = await fetch(`${API}/rides/${ride.id}/send-price`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ total_cost: parseFloat(priceQuoteAmount) }),
+        body: JSON.stringify({ total_cost: priceQuoteAmount, quote_version: ride.quote_version }),
       });
 
       if (!response.ok) {
@@ -187,16 +203,16 @@ export default function AdminDashboard() {
         throw new Error(problem.error || "Failed to send price quote");
       }
 
-      const updatedRide = await response.json();
-      setRides(
-        rides.map((ride) => (ride.id === rideId ? updatedRide.data : ride)),
-      );
+      const result = await response.json();
+      setQuoteNotice(quoteMessage(result));
       setPriceRideId(null);
       setPriceQuoteAmount("");
       setError(null);
     } catch (err) {
       setError(err.message);
     } finally {
+      setSearchResults(null);
+      setRevision(value => value + 1);
       setActionLoading(null);
     }
   };
@@ -281,7 +297,8 @@ export default function AdminDashboard() {
       }
 
       const updatedRide = result.data;
-      setError(result.warning || null);
+      setError(null);
+      setQuoteNotice(result.quoteSaved ? quoteMessage(result) : "");
 
       if (editingRideId) {
         // Update existing ride in state
@@ -428,6 +445,8 @@ export default function AdminDashboard() {
 
         {loading && <div className="loading">Loading rides...</div>}
         {error && <div className="error">{error}</div>}
+        {quoteNotice && <p role="status">{quoteNotice}</p>}
+        {stagingOutbox && <MessageOutbox token={token} rides={rides} />}
 
         {!loading &&
           (searchResults !== null
@@ -651,7 +670,10 @@ export default function AdminDashboard() {
                                   >
                                     Edit Ride
                                   </button>
-                                  {["pending", "price_pending"].includes(ride.status) && !ride.square_card_id && !ride.sms_disabled && (
+                                  {["pending", "price_pending"].includes(ride.status) && !ride.square_card_id && !ride.sms_disabled && !ride.sms_consent_at && (
+                                    <p>Booking SMS consent not recorded. Quoting is disabled.</p>
+                                  )}
+                                  {["pending", "price_pending"].includes(ride.status) && !ride.square_card_id && !ride.sms_disabled && ride.sms_consent_at && (
                                     <>
                                       <button
                                         className="price-btn"
@@ -665,7 +687,7 @@ export default function AdminDashboard() {
                                       >
                                         {priceRideId === ride.id
                                           ? "Hide Price Form"
-                                          : "Send Price Quote"}
+                                          : stagingOutbox ? "Save Price Quote" : "Send Price Quote"}
                                       </button>
                                       {priceRideId === ride.id && (
                                         <div className="price-form-inline">
@@ -680,18 +702,18 @@ export default function AdminDashboard() {
                                               )
                                             }
                                             step="0.01"
-                                            min="0"
+                                            min="0.01"
                                           />
                                           <button
                                             className="submit-price-btn"
                                             onClick={() =>
-                                              handleSendPrice(ride.id)
+                                              handleSendPrice(ride)
                                             }
                                             disabled={actionLoading === ride.id}
                                           >
                                             {actionLoading === ride.id
-                                              ? "Sending..."
-                                              : "Send Quote"}
+                                              ? "Saving..."
+                                              : stagingOutbox ? "Save & Simulate" : "Send Quote"}
                                           </button>
                                         </div>
                                       )}

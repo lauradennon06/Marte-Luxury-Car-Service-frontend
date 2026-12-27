@@ -5,6 +5,12 @@ React Router layout with a navbar and an `AuthContext` with login and register p
 
 ## Usage
 
+The customer form submits explicit SMS consent. In the hosted staging admin
+dashboard, use **Save & Simulate**, then expand **Message Outbox**. Retry only
+missing simulations. **Open Test Link** opens an admin-only, read-only preview
+on the hosted staging origin in the same tab; it cannot collect a card. Return
+to the dashboard to reopen it. Do not share the link. No SMS is sent.
+
 Terms (`/terms`) and Privacy (`/privacy`) share [LegalPage.css](./src/styles/LegalPage.css), the public navigation and the device-width layout.
 
 The homepage (`/`) contains the hero and About Us (`/#about`). The ride request form (`/request-ride`) and Contact Us (`/contact`) have their own pages.
