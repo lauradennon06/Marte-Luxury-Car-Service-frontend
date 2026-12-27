@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router";
 import CtaPhrase from "../components/CtaPhrase";
 import { formatHourlyDuration } from "../hourlyDuration";
-import { sandboxRequest, tokenizeForStorage, validSandboxConfig } from "../sandboxCard";
+import { cardRequest, tokenizeForStorage, validSquareConfig } from "../cardAcceptance";
 import "../styles/SaveCard.css";
-
-const API = import.meta.env.VITE_API;
 
 const SQUARE_SCRIPT = {
   sandbox: "https://sandbox.web.squarecdn.com/v1/square.js",
@@ -31,10 +28,8 @@ function loadSquareScript(environment) {
   });
 }
 
-export default function SaveCard({ customerToken }) {
-  const { token: legacyToken } = useParams();
-  const sandbox = customerToken !== undefined;
-  const token = sandbox ? customerToken : legacyToken;
+export default function SaveCard({ customerToken: token, environment }) {
+  const sandbox = environment === "sandbox";
   const [processing, setProcessing] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [session, setSession] = useState(null);
@@ -51,26 +46,16 @@ export default function SaveCard({ customerToken }) {
     let cancelled = false;
     (async () => {
       try {
-        if (sandbox) {
-          const result = await sandboxRequest("card-session", token);
-          if (cancelled) return;
-          if (result.state === "completed") return setSaved({ amount: result.amount });
-          if (result.status === 429) return setLoadError("Wait a minute, then reopen your original customer link.");
-          if (result.state === "processing") return setProcessing(true);
-          if (result.status !== 200 || !validSandboxConfig(result.data?.square)) {
-            return setLoadError(result.status === 503 ? "Sandbox storage is disabled. Contact us." :
-              "This quote is unavailable or expired. Request a current link. If you already submitted, contact us before retrying.");
-          }
-          setSession(result.data);
-          return;
+        const result = await cardRequest("card-session", token);
+        if (cancelled) return;
+        if (result.state === "completed") return setSaved({ amount: result.amount });
+        if (result.status === 429) return setLoadError("Wait a minute, then reopen your original customer link.");
+        if (result.state === "processing") return setProcessing(true);
+        if (result.status !== 200 || !result.data?.ride || !validSquareConfig(result.data.square, environment)) {
+          return setLoadError(result.status === 503 ? (sandbox ? "Sandbox storage is disabled. Contact us." : "Card storage is unavailable. Contact us.") :
+            "This quote is unavailable or expired. Request a current link. If you already submitted, contact us before retrying.");
         }
-        if (window.location.origin === "https://marte-luxury-frontend-staging.vercel.app") {
-          return setLoadError("Reopen your current Sandbox customer link.");
-        }
-        const res = await fetch(`${API}/payments/card-session/${token}`);
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Unable to load this page.");
-        if (!cancelled) setSession(json.data);
+        setSession(result.data);
       } catch {
         if (!cancelled) setLoadError("Unable to load your quote. Reopen the original link or contact us.");
       }
@@ -78,9 +63,9 @@ export default function SaveCard({ customerToken }) {
     return () => {
       cancelled = true;
     };
-  }, [token, sandbox]);
+  }, [token, environment, sandbox]);
 
-  const showForm = session && !session.alreadySaved && !saved && !processing && !loadError;
+  const showForm = session && !saved && !processing && !loadError;
 
   useEffect(() => {
     if (!showForm) return;
@@ -89,7 +74,7 @@ export default function SaveCard({ customerToken }) {
 
     (async () => {
       try {
-        const { applicationId, locationId, environment } = session.square;
+        const { applicationId, locationId } = session.square;
         await loadSquareScript(environment);
         if (cancelled) return;
         const payments = window.Square.payments(applicationId, locationId);
@@ -99,6 +84,7 @@ export default function SaveCard({ customerToken }) {
           return;
         }
         await card.attach("#card-container");
+        if (cancelled) return;
         cardRef.current = card;
         setFormReady(true);
       } catch {
@@ -112,7 +98,7 @@ export default function SaveCard({ customerToken }) {
       if (card) card.destroy();
       cardRef.current = null;
     };
-  }, [showForm, session]);
+  }, [showForm, session, environment]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -127,32 +113,16 @@ export default function SaveCard({ customerToken }) {
       const sourceId = await tokenizeForStorage(cardRef.current,
         fields.get("givenName").trim(), fields.get("familyName").trim());
       sent = true;
-      if (sandbox) {
-        const result = await sandboxRequest("save-card", token, {
-          sourceId, consent, quoteAccepted: accepted, authorizationVersion: "sandbox-v1",
-        });
-        if (result.state === "completed") setSaved({ amount: result.amount });
-        else if (result.state === "declined") setSubmitError("Card declined. Try another Sandbox test card.");
-        else if (result.status === 400) setLoadError("Session expired or unavailable. Contact us to verify your quote before retrying.");
-        else setProcessing(true);
-        return;
-      }
-
-      const res = await fetch(`${API}/payments/save-card`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token,
-          sourceId,
-          consent: true,
-        }),
+      const result = await cardRequest("save-card", token, {
+        sourceId, consent, quoteAccepted: accepted,
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "We couldn't save your card.");
-      setSaved(json.data);
+      if (result.state === "completed") setSaved({ amount: result.amount });
+      else if (result.state === "declined") setSubmitError(sandbox ? "Card declined. Try another Sandbox test card." : "Card declined. Try another card.");
+      else if (result.status === 400) setLoadError("Session expired or unavailable. Contact us to verify your quote before retrying.");
+      else setProcessing(true);
     } catch {
-      if (sent && sandbox) setProcessing(true);
-      else setSubmitError(sent ? "Unable to confirm card storage. Contact us before retrying." : "Unable to verify the card. Check the details.");
+      if (sent) setProcessing(true);
+      else setSubmitError("Unable to verify the card. Check the details.");
     } finally {
       busy.current = false;
       setSubmitting(false);
@@ -162,7 +132,7 @@ export default function SaveCard({ customerToken }) {
   async function checkResult() {
     setSubmitting(true);
     try {
-      const result = await sandboxRequest("card-result", token);
+      const result = await cardRequest("card-result", token);
       if (result.state === "completed") setSaved({ amount: result.amount });
       else if (result.status === 429) setSubmitError("Wait a minute before checking again. Do not resubmit.");
       else if (result.state === "processing") setSubmitError("Still processing. Please do not resubmit.");
@@ -174,10 +144,10 @@ export default function SaveCard({ customerToken }) {
     }
   }
 
-  if (sandbox && (saved || processing)) return (
+  if (saved || processing) return (
     <section className="save-card"><div className="save-card-container">
       <h1>{saved ? "Quote Accepted - Card Saved" : "Checking Card Storage"}</h1>
-      {saved ? <p>You accepted the ${saved.amount} quote. Your Sandbox card was saved. No payment was collected. Your ride still requires final administrator approval.</p> :
+      {saved ? <p>You accepted the ${saved.amount} quote. Your {sandbox && "Sandbox "}card was saved. No payment was collected. Your ride still requires final administrator approval.</p> :
         <>
           <p>Do not resubmit. Check your result here. Refreshing clears this session; reopen your original link or contact us if it expired. No payment was collected.</p>
           <button className="save-card-button" disabled={submitting} onClick={checkResult}>Check result</button>
@@ -219,30 +189,12 @@ export default function SaveCard({ customerToken }) {
     timeZone: "UTC",
   });
 
-  if (session.alreadySaved || saved) {
-    return (
-      <section className="save-card">
-        <div className="save-card-container">
-          <h1>Card Saved</h1>
-          <p>
-            Thank you, {ride.first_name}.{" "}
-            {saved
-              ? `Your ${saved.brand} card ending in ${saved.last4} is now on file. `
-              : "A card is already on file for this ride. "}
-            You have not been charged. We will review your booking and text you
-            a ride confirmation shortly.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="save-card">
       <div className="save-card-container">
         <h1>Save Your Card</h1>
         <p className="save-card-intro">
-          {sandbox ? "Sandbox only. Use a Square test card, never a real card. " : `Hi ${ride.first_name}, `}
+          {sandbox && "Sandbox only. Use a Square test card, never a real card. "}
           <a href="https://squareup.com/us/en" target="_blank" rel="noopener noreferrer">
             Square
           </a>{" "}

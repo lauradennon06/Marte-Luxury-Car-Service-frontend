@@ -1,7 +1,48 @@
-# Frontend Template
+# Marte Luxury Car Service frontend
 
-You can use this repository as a template for your frontend. It provides a very simple
-React Router layout with a navbar and an `AuthContext` with login and register pages.
+Use Node 22 or newer. With dependencies installed, run `npm run lint`,
+`node --test src/*.test.js` and `npm run build`. The tests mock customer
+requests; no Square credentials or live services are needed.
+
+### Production card acceptance
+
+Set these **public build-time** variables explicitly, then rebuild:
+
+- `VITE_PRODUCTION_ORIGIN`: the exact HTTPS site origin matching backend `FRONTEND_URL`.
+- `VITE_API`: a different HTTPS API origin matching backend `BACKEND_URL`.
+
+Use canonical origins only, without paths, trailing slashes, query strings,
+fragments or credentials. Never put a Square secret in Vite. Missing, mixed
+or mismatched destinations disable the card workflow. No host is inferred.
+The API must enable production storage and return production Square settings
+(`sq0idp-` application ID and location ID). Staging settings cannot be reused.
+
+Customers open `/save-card#customer=<token>`. The page removes the fragment
+before starting the router. It sends the token only in JSON POST bodies to
+`/payments/card-session`, `/payments/save-card` and `/payments/card-result`,
+without admin credentials. Path and query tokens are not supported. Reopen
+the original link after refresh. Never log or share a customer link.
+
+Acceptance requires both checkboxes: accept the displayed quote and authorize
+Square card storage (`production-v1`). This does not charge the card or approve
+the ride. After an uncertain submission, use **Check result**, not a second
+submission. When admin rides reports `productionCards: true`, **Pending card
+acceptance** lists unfinished attempts from `/payments/acceptance`. Reconcile
+an existing card attempt or confirm closing an interrupted pre-card attempt
+before asking the customer to submit again. Production has no message outbox.
+Final ride approval and post-ride Square invoicing remain manual. Gratuity is
+optional on the invoice.
+
+Production `/save-card` uses the root `vercel.json` non-staging host rule,
+not a global SPA header. It serves Vite's `card.html` with a production
+Square-only script/frame policy, no framing, no referrer and no storage in
+browser caches. A CSP meta tag before page resources restricts `connect-src`
+to self, the exact configured API and Square production endpoints. Invalid
+build configuration yields `connect-src 'none'`. The production form requires
+this document. Keep the specific rewrite ahead of the SPA catch-all. Verify
+the deployed response headers, generated meta policy, Square iframe and
+verification challenge before enabling storage. Check that entering or leaving
+the card page loads a fresh document, including navigation back to Maps.
 
 ## Usage
 
@@ -52,13 +93,13 @@ Verify the actual HTTPS response headers and Square iframe/verification challeng
 before enabling storage. A CSP stays with its document across SPA route changes:
 verify a fresh document loads on exit to Maps pages. Recheck autocomplete and
 route preview, the bare preview path and direct navigation. Never add production
-Square hosts, wildcard scripts or a global inline-script exception.
+Square hosts to staging, wildcard scripts or a global inline-script exception.
 
 Terms (`/terms`) and Privacy (`/privacy`) share [LegalPage.css](./src/styles/LegalPage.css), the public navigation and the device-width layout.
 
 The homepage (`/`) contains the hero and About Us (`/#about`). The ride request form (`/request-ride`) and Contact Us (`/contact`) have their own pages.
 
-The homepage keeps its 920px composition on phones. Contact, ride requests, admin, login, bookings and Save Card use device-width layouts. Contact links stack on narrow screens. On `/save-card/:token`, trip details stack below their labels on phones, and the acceptance button stays disabled until Square is ready and the customer gives consent.
+The homepage keeps its 920px composition on phones. Contact, ride requests, admin, login, bookings and Save Card use device-width layouts. Contact links stack on narrow screens. On `/save-card`, trip details stack below their labels on phones, and the acceptance button stays disabled until Square is ready and the customer gives both approvals.
 
 For pickup and drop-off suggestions and driving directions, enable Maps JavaScript API, Places API (New), and Maps Embed API in a billing-enabled Google Cloud project. Restrict a browser key to those APIs and your website referrers (including `http://localhost:5173/*` for development). Set `VITE_GOOGLE_MAPS_API_KEY` in `.env.local` and restart Vite or rebuild. Vite browser keys are visible to visitors; never use a server key. Without a key, manual address entry remains available.
 
@@ -67,7 +108,3 @@ Choose a suggestion or enter each address manually, then select **Preview route 
 On `/view-rides` (View Your Bookings), results are grouped by New York pickup time: upcoming rides first (soonest first), then past rides (most recent first). The Upcoming count appears first even when zero. The desktop search controls sit side by side and ride details use two columns. At 700px and below, both switch to a single column with touch-sized controls.
 
 The admin dashboard and login use the device viewport on phones and allow pinch zoom. On `/admin`, check the Qurellia Salesta heading and underlined Search Rides and Schedule Ride controls against the skyline. Expand a ride with a long address, open search and the price form, then open Schedule/Edit Ride. Labels and values should wrap within the screen, and the modal should scroll to its action buttons. Desktop retains the ride table.
-
-1. Change the name of the package in `package.json`.
-2. Update the environment variables in `example.env` and rename the file to `.env`.
-3. Build components and add routes to them in `App.jsx`.

@@ -11,8 +11,10 @@ import "../styles/AdminDashboard.css";
 import DayBeforeConfirmation from "./DayBeforeConfirmation";
 import RideReviewRequest from "./RideReviewRequest";
 import MessageOutbox from "./MessageOutbox";
+import { adminCardsEnabled, cardEnvironment } from "../cardAcceptance";
 
 const API = import.meta.env.VITE_API;
+const environment = cardEnvironment(window.location.origin, import.meta.env);
 
 function SquareCustomer({ id }) {
   const [feedback, setFeedback] = useState("");
@@ -73,7 +75,8 @@ export default function AdminDashboard() {
   const [editingRideId, setEditingRideId] = useState(null);
   const [priceRideId, setPriceRideId] = useState(null);
   const [priceQuoteAmount, setPriceQuoteAmount] = useState("");
-  const [stagingOutbox, setStagingOutbox] = useState(false);
+  const [showAcceptance, setShowAcceptance] = useState(false);
+  const stagingOutbox = showAcceptance && environment === "sandbox";
   const [revision, setRevision] = useState(0);
   const [quoteNotice, setQuoteNotice] = useState("");
   const hourlySchedule = scheduleFormData.service === "hourly";
@@ -105,7 +108,7 @@ export default function AdminDashboard() {
         const data = await response.json();
         if (!active) return;
         setRides(data.data || []);
-        setStagingOutbox(data.stagingOutbox === true);
+        setShowAcceptance(adminCardsEnabled(environment, data));
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -476,7 +479,7 @@ export default function AdminDashboard() {
         {loading && <div className="loading">Loading rides...</div>}
         {error && <div className="error">{error}</div>}
         {quoteNotice && <p role="status">{quoteNotice}</p>}
-        {stagingOutbox && <MessageOutbox token={token} rides={rides} onReconcile={() => setRevision(value => value + 1)} />}
+        {showAcceptance && <MessageOutbox token={token} rides={rides} onReconcile={() => setRevision(value => value + 1)} />}
 
         {!loading &&
           (searchResults !== null
