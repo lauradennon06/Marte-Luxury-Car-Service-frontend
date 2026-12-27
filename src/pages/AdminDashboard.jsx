@@ -446,7 +446,7 @@ export default function AdminDashboard() {
         {loading && <div className="loading">Loading rides...</div>}
         {error && <div className="error">{error}</div>}
         {quoteNotice && <p role="status">{quoteNotice}</p>}
-        {stagingOutbox && <MessageOutbox token={token} rides={rides} />}
+        {stagingOutbox && <MessageOutbox token={token} rides={rides} onReconcile={() => setRevision(value => value + 1)} />}
 
         {!loading &&
           (searchResults !== null

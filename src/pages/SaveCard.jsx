@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import CtaPhrase from "../components/CtaPhrase";
 import { formatHourlyDuration } from "../hourlyDuration";
+import { sandboxRequest, tokenizeForStorage, validSandboxConfig } from "../sandboxCard";
 import "../styles/SaveCard.css";
 
 const API = import.meta.env.VITE_API;
@@ -12,24 +13,30 @@ const SQUARE_SCRIPT = {
 };
 
 function loadSquareScript(environment) {
-  const src = SQUARE_SCRIPT[environment] ?? SQUARE_SCRIPT.sandbox;
+  const src = SQUARE_SCRIPT[environment];
   return new Promise((resolve, reject) => {
-    if (window.Square) return resolve();
+    if (!src || !["sandbox", "production"].includes(environment)) return reject(new Error("Unknown SDK."));
     const existing = document.querySelector(`script[src="${src}"]`);
+    if (window.Square) return existing?.dataset.marteSdk === environment ? resolve() : reject(new Error("Unexpected SDK."));
     const script = existing ?? document.createElement("script");
     script.addEventListener("load", () => resolve());
     script.addEventListener("error", () =>
       reject(new Error("Unable to load the secure card form.")),
     );
     if (!existing) {
+      script.dataset.marteSdk = environment;
       script.src = src;
       document.head.appendChild(script);
     }
   });
 }
 
-export default function SaveCard() {
-  const { token } = useParams();
+export default function SaveCard({ customerToken }) {
+  const { token: legacyToken } = useParams();
+  const sandbox = customerToken !== undefined;
+  const token = sandbox ? customerToken : legacyToken;
+  const [processing, setProcessing] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const [session, setSession] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [formReady, setFormReady] = useState(false);
@@ -38,26 +45,42 @@ export default function SaveCard() {
   const [submitError, setSubmitError] = useState(null);
   const [saved, setSaved] = useState(null);
   const cardRef = useRef(null);
-  const paymentsRef = useRef(null);
+  const busy = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
+        if (sandbox) {
+          const result = await sandboxRequest("card-session", token);
+          if (cancelled) return;
+          if (result.state === "completed") return setSaved({ amount: result.amount });
+          if (result.status === 429) return setLoadError("Wait a minute, then reopen your original customer link.");
+          if (result.state === "processing") return setProcessing(true);
+          if (result.status !== 200 || !validSandboxConfig(result.data?.square)) {
+            return setLoadError(result.status === 503 ? "Sandbox storage is disabled. Contact us." :
+              "This quote is unavailable or expired. Request a current link. If you already submitted, contact us before retrying.");
+          }
+          setSession(result.data);
+          return;
+        }
+        if (window.location.origin === "https://marte-luxury-frontend-staging.vercel.app") {
+          return setLoadError("Reopen your current Sandbox customer link.");
+        }
         const res = await fetch(`${API}/payments/card-session/${token}`);
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Unable to load this page.");
         if (!cancelled) setSession(json.data);
-      } catch (err) {
-        if (!cancelled) setLoadError(err.message);
+      } catch {
+        if (!cancelled) setLoadError("Unable to load your quote. Reopen the original link or contact us.");
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, sandbox]);
 
-  const showForm = session && !session.alreadySaved && !saved;
+  const showForm = session && !session.alreadySaved && !saved && !processing && !loadError;
 
   useEffect(() => {
     if (!showForm) return;
@@ -76,12 +99,10 @@ export default function SaveCard() {
           return;
         }
         await card.attach("#card-container");
-        paymentsRef.current = payments;
         cardRef.current = card;
         setFormReady(true);
-      } catch (err) {
-        if (!cancelled)
-          setLoadError(err.message || "Unable to load the card form.");
+      } catch {
+        if (!cancelled) setLoadError("Unable to load the secure card form. Reopen the original link.");
       }
     })();
 
@@ -95,51 +116,75 @@ export default function SaveCard() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!consent || !cardRef.current) return;
+    if (!consent || !accepted || !cardRef.current || busy.current) return;
 
+    busy.current = true;
     setSubmitting(true);
     setSubmitError(null);
+    let sent = false;
     try {
-      const tokenResult = await cardRef.current.tokenize();
-      if (tokenResult.status !== "OK") {
-        console.error("Square tokenize errors:", tokenResult.errors);
-        throw new Error(
-          tokenResult.errors?.[0]?.message || "Please check your card details.",
-        );
+      const fields = new FormData(e.currentTarget);
+      const sourceId = await tokenizeForStorage(cardRef.current,
+        fields.get("givenName").trim(), fields.get("familyName").trim());
+      sent = true;
+      if (sandbox) {
+        const result = await sandboxRequest("save-card", token, {
+          sourceId, consent, quoteAccepted: accepted, authorizationVersion: "sandbox-v1",
+        });
+        if (result.state === "completed") setSaved({ amount: result.amount });
+        else if (result.state === "declined") setSubmitError("Card declined. Try another Sandbox test card.");
+        else if (result.status === 400) setLoadError("Session expired or unavailable. Contact us to verify your quote before retrying.");
+        else setProcessing(true);
+        return;
       }
-
-      const verification = await paymentsRef.current.verifyBuyer(
-        tokenResult.token,
-        {
-          intent: "STORE",
-          customerInitiated: true,
-          sellerKeyedIn: false,
-          billingContact: {
-            givenName: session.ride.first_name,
-            familyName: session.ride.last_name,
-          },
-        },
-      );
 
       const res = await fetch(`${API}/payments/save-card`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token,
-          sourceId: tokenResult.token,
-          verificationToken: verification?.token,
+          sourceId,
           consent: true,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "We couldn't save your card.");
       setSaved(json.data);
-    } catch (err) {
-      setSubmitError(err.message);
+    } catch {
+      if (sent && sandbox) setProcessing(true);
+      else setSubmitError(sent ? "Unable to confirm card storage. Contact us before retrying." : "Unable to verify the card. Check the details.");
     } finally {
+      busy.current = false;
       setSubmitting(false);
     }
   };
+
+  async function checkResult() {
+    setSubmitting(true);
+    try {
+      const result = await sandboxRequest("card-result", token);
+      if (result.state === "completed") setSaved({ amount: result.amount });
+      else if (result.status === 429) setSubmitError("Wait a minute before checking again. Do not resubmit.");
+      else if (result.state === "processing") setSubmitError("Still processing. Please do not resubmit.");
+      else setSubmitError("No confirmed result. Contact us before retrying or requesting a new link.");
+    } catch {
+      setSubmitError("Unable to check. Contact us before retrying.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (sandbox && (saved || processing)) return (
+    <section className="save-card"><div className="save-card-container">
+      <h1>{saved ? "Quote Accepted - Card Saved" : "Checking Card Storage"}</h1>
+      {saved ? <p>You accepted the ${saved.amount} quote. Your Sandbox card was saved. No payment was collected. Your ride still requires final administrator approval.</p> :
+        <>
+          <p>Do not resubmit. Check your result here. Refreshing clears this session; reopen your original link or contact us if it expired. No payment was collected.</p>
+          <button className="save-card-button" disabled={submitting} onClick={checkResult}>Check result</button>
+          {submitError && <p role="status">{submitError}</p>}
+        </>}
+    </div></section>
+  );
 
   if (loadError) {
     return (
@@ -197,11 +242,11 @@ export default function SaveCard() {
       <div className="save-card-container">
         <h1>Save Your Card</h1>
         <p className="save-card-intro">
-          Hi {ride.first_name},{" "}
+          {sandbox ? "Sandbox only. Use a Square test card, never a real card. " : `Hi ${ride.first_name}, `}
           <a href="https://squareup.com/us/en" target="_blank" rel="noopener noreferrer">
             Square
           </a>{" "}
-          will hold your card on file to accept your quote and confirm your ride.
+          will hold your card on file. Final ride approval is separate.
         </p>
 
         <div className="save-card-summary">
@@ -223,6 +268,16 @@ export default function SaveCard() {
         </div>
 
         <form onSubmit={handleSubmit}>
+          <label className="save-card-consent">
+            <input type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)} />
+            <span>I accept the quoted price of ${ride.total_cost} for this ride.</span>
+          </label>
+          <label className="save-card-consent">Cardholder first name
+            <input required name="givenName" autoComplete={sandbox ? "off" : "cc-given-name"} pattern=".*\S.*" />
+          </label>
+          <label className="save-card-consent">Cardholder last name
+            <input required name="familyName" autoComplete={sandbox ? "off" : "cc-family-name"} pattern=".*\S.*" />
+          </label>
           <div id="card-container" className="save-card-field" />
 
           <label className="save-card-consent">
@@ -233,7 +288,7 @@ export default function SaveCard() {
             />
             <span>
               I authorize Marte Luxury Car Service LLC to save this card on file
-              with Square. The card will not be charged without your consent. If
+              with Square. I understand no payment will be collected now. The card will not be charged without your consent. If
               you have a payment method you prefer to use, let us know in
               advance.
             </span>
@@ -248,7 +303,7 @@ export default function SaveCard() {
           <button
             type="submit"
             className="save-card-button"
-            disabled={!consent || !formReady || submitting}
+            disabled={!accepted || !consent || !formReady || submitting}
           >
             <span className="cta-arrow" aria-hidden="true" />
             <CtaPhrase>

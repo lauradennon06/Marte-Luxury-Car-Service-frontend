@@ -87,7 +87,14 @@
   margin-bottom: 1.25rem;
 }
 
-.save-card-consent input {
+.save-card-consent input:not([type="checkbox"]) {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  color: inherit;
+}
+
+.save-card-consent input[type="checkbox"] {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
