@@ -13,6 +13,7 @@ const informationPages = [
   ["/executive-business-travel", "Executive Business Travel"],
   ["/security-services", "Security Services"],
   ["/airport-transportation", "Airport Transportation"],
+  ["/contact", "Contact Us"],
   ["/privacy", "Privacy Policy"],
   ["/terms", "Terms of Service"],
 ];

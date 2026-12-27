@@ -37,12 +37,12 @@ export default function Layout() {
   }, [location]);
 
   useLayoutEffect(() => {
-    if (!responsiveLayout) return;
+    if (!homePage && !responsiveLayout) return;
     const viewport = document.querySelector('meta[name="viewport"]');
     const original = viewport.content;
     viewport.content = "width=device-width, initial-scale=1";
     return () => { viewport.content = original; };
-  }, [responsiveLayout]);
+  }, [homePage, responsiveLayout]);
   return (
     <>
       {(homePage || standalonePublicPage) && (

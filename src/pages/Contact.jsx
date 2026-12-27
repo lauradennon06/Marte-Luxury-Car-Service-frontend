@@ -1,4 +1,5 @@
 import ContactMethods from "../components/ContactMethods";
+import SocialLinks from "../components/SocialLinks";
 import "../styles/Contact.css";
 
 export default function Contact() {
@@ -12,6 +13,8 @@ export default function Contact() {
           Available 24 hours a day, 7 days a week for your transportation needs
         </p>
         <ContactMethods />
+        <h2 className="contact-social-heading">Connect with us!</h2>
+        <SocialLinks />
       </div>
     </section>
   );

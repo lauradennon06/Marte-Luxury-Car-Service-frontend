@@ -195,6 +195,11 @@
 }
 
 @media (max-width: 55rem) {
+  .top-nav-standalone .top-nav-menu > li:not(.top-nav-ride-item) {
+    display: flex;
+    align-items: center;
+  }
+
   .top-nav-standalone .top-nav-ride-item {
     width: 100%;
     text-align: center;
@@ -241,5 +246,37 @@
 .top-nav-overlay .top-nav-ride-arrow::before {
   mask: url("../assets/hand-drawn-arrows/svg/4.svg") center / cover no-repeat;
   transform: none;
+}
+
+@media (max-width: 37.5rem) {
+  .top-nav-standalone {
+    padding-inline: 0.5rem;
+  }
+
+  .top-nav-standalone .top-nav-link:not(.top-nav-ride) {
+    font-size: clamp(1rem, 4.6vw, 1.25rem);
+  }
+
+  .top-nav-overlay:not(.top-nav-standalone) {
+    position: relative;
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+
+  .top-nav:not(.top-nav-standalone) .top-nav-ride-item {
+    width: 100%;
+    text-align: center;
+  }
+
+  .top-nav:not(.top-nav-standalone) .top-nav-link {
+    font-size: clamp(1rem, 4.6vw, 1.25rem);
+  }
+
+  .top-nav:not(.top-nav-standalone) .top-nav-ride {
+    padding: 0.5rem;
+  }
+
+  .top-nav .top-nav-dropdown a {
+    font-size: 1rem;
+  }
 }
 

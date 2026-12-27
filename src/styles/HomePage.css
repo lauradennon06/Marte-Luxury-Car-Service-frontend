@@ -203,6 +203,63 @@ body {
   transform: scale(1.05);
 }
 
+@media (max-width: 37.5rem) {
+  .home-page {
+    isolation: isolate;
+  }
+
+  .home-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(#dae6f4 20%, transparent 33%),
+      url("../assets/emiliano-bar-kheTI8pIywU-unsplash.jpg") 54% bottom / auto max(80%, 47vw) no-repeat;
+  }
+
+  .home-page + .footer {
+    isolation: isolate;
+  }
+
+  .home-page :is(.hero, .about),
+  .home-page + .footer {
+    background: var(--skyline-tint);
+  }
+
+  .home-page .hero {
+    min-height: 0;
+    padding: 2rem 1rem min(56vw, 16rem);
+  }
+
+  .hero-title {
+    font-size: min(14vw, 5rem);
+  }
+
+  .hero-service-name {
+    font-size: min(8vw, 2.75rem);
+    margin-top: -0.7em;
+  }
+
+  .service-coverage {
+    inset: auto;
+    margin: 1.25rem 0 0.5rem;
+    font-size: clamp(1.125rem, 5.3vw, 1.5rem);
+    line-height: 1.4;
+  }
+
+  .service-coverage span:nth-child(4) {
+    display: block;
+    font-size: 0;
+  }
+
+  .hero .cta-btn {
+    align-self: center;
+    font-size: min(8vw, 2.5rem);
+    padding-inline: 0;
+  }
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -433,6 +490,47 @@ section.accessibility-booking::before {
 #about > :is(.about-intro, .about-service)::before {
   background-color: var(--warm-ivory);
   opacity: 0.5;
+}
+
+@media (max-width: 37.5rem) {
+  .home-page #about,
+  .about.service-page:not(:has(.accessibility-booking)) {
+    --dark-grey: var(--text-dark);
+    color: var(--text-dark);
+    font-size: 1.5rem;
+    text-shadow: none;
+  }
+
+  #about > :is(.about-intro, .about-service)::before {
+    opacity: 0.82;
+  }
+
+  .about.service-page:not(:has(.accessibility-booking)) {
+    padding-inline: 6vw;
+    overflow-wrap: anywhere;
+
+    & > :is(h1, .about-intro, header.service-intro) {
+      position: relative;
+      isolation: isolate;
+    }
+
+    & > :is(h1, .about-intro, .service-intro, #security-booking, .vehicle-card, .about-service)::before {
+      content: "";
+      position: absolute;
+      inset: -0.6rem -6vw;
+      z-index: -1;
+      background-color: var(--warm-ivory);
+      opacity: 0.82;
+    }
+
+    & h1 {
+      font-size: 2rem;
+    }
+
+    & :is(.vehicle-card, .hourly-intro-copy, .vehicles-intro, #security-booking > p) {
+      font-size: 1.25rem;
+    }
+  }
 }
 
 @media (width < 37.5rem) {

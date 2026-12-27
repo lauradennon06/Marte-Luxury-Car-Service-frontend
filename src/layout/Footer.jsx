@@ -1,5 +1,6 @@
 import { NavLink, Link, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
+import SocialLinks from "../components/SocialLinks";
 import "../styles/Footer.css";
 
 export default function Footer({ rideLink }) {
@@ -48,6 +49,8 @@ export default function Footer({ rideLink }) {
             </li>
           </ul>
         </nav>
+
+        <SocialLinks />
 
         {token && (
           <div className="footer-auth-section">
