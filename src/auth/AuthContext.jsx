@@ -1,28 +1,38 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 
 const API = import.meta.env.VITE_API;
 
 const AuthContext = createContext();
 
+function readSession(token) {
+  if (!token) return null;
+  try {
+    const user = jwtDecode(token);
+    if (!Number.isFinite(user.exp) || user.exp * 1000 <= Date.now() || !user.id || !user.role) return null;
+    return { token, user };
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(sessionStorage.getItem("token"));
-  const [user, setUser] = useState(null);
+  const [session, setSession] = useState(() => readSession(sessionStorage.getItem("token")));
+  const { token = null, user = null } = session ?? {};
+
+  const logout = useCallback(() => {
+    sessionStorage.removeItem("token");
+    setSession(null);
+  }, []);
 
   useEffect(() => {
-    if (token) {
-      sessionStorage.setItem("token", token);
-      // Decode token to get user info
-      try {
-        const decoded = jwtDecode(token);
-        setUser(decoded);
-      } catch (err) {
-        console.error("Failed to decode token", err);
-      }
-    } else {
-      setUser(null);
+    if (!user) {
+      sessionStorage.removeItem("token");
+      return;
     }
-  }, [token]);
+    const timer = setTimeout(logout, user.exp * 1000 - Date.now());
+    return () => clearTimeout(timer);
+  }, [user, logout]);
 
   const login = async (credentials) => {
     const response = await fetch(API + "/users/login", {
@@ -32,12 +42,11 @@ export function AuthProvider({ children }) {
     });
     const result = await response.text();
     if (!response.ok) throw Error(result);
-    setToken(result);
-  };
-
-  const logout = () => {
-    setToken(null);
-    sessionStorage.removeItem("token");
+    const next = readSession(result);
+    if (!next) throw Error("Invalid login session. Please log in again.");
+    sessionStorage.setItem("token", next.token);
+    setSession(next);
+    return next.user;
   };
 
   const value = { token, user, login, logout };

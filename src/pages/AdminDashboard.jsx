@@ -1,6 +1,6 @@
 import { useEffect, useState, Fragment } from "react";
 import { useAuth } from "../auth/AuthContext";
-import { useNavigate } from "react-router";
+import { Navigate } from "react-router";
 import { newestRequests, ridesByPickup } from "../rideOrder";
 import { vehicleOptions } from "../vehicleOptions";
 import { rideServiceTypes } from "../rideServiceTypes";
@@ -56,8 +56,7 @@ const emptySchedule = {
 };
 
 export default function AdminDashboard() {
-  const { user, token } = useAuth();
-  const navigate = useNavigate();
+  const { user, token, logout } = useAuth();
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -82,14 +81,7 @@ export default function AdminDashboard() {
   const hourlySchedule = scheduleFormData.service === "hourly";
 
   useEffect(() => {
-    // Redirect if not admin
-    if (user && user.role !== "admin") {
-      navigate("/");
-    }
-  }, [user, navigate]);
-
-  useEffect(() => {
-    if (!token) return;
+    if (!token || user?.role !== "admin") return;
     let active = true;
 
     const fetchRides = async () => {
@@ -101,6 +93,11 @@ export default function AdminDashboard() {
           },
         });
 
+        if (!active) return;
+        if (response.status === 401 || response.status === 403) {
+          logout();
+          return;
+        }
         if (!response.ok) {
           throw new Error("Failed to fetch rides");
         }
@@ -118,7 +115,7 @@ export default function AdminDashboard() {
 
     fetchRides();
     return () => { active = false; };
-  }, [token, revision]);
+  }, [token, user, logout, revision]);
 
   const formatDate = (dateString) => {
     return new Date(`${dateString.slice(0, 10)}T00:00:00`).toLocaleDateString("en-US", {
@@ -356,9 +353,8 @@ export default function AdminDashboard() {
     }
   };
 
-  if (!user || user.role !== "admin") {
-    return null;
-  }
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.role !== "admin") return <Navigate to="/" replace />;
 
   return (
     <div className="admin-dashboard">

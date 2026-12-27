@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
-import { jwtDecode } from "jwt-decode";
 import "../styles/Auth.css";
 
 /** A form that allows users to log into an existing account. */
@@ -30,16 +29,8 @@ export default function Login() {
     setError(null);
 
     try {
-      await login(formData);
-
-      const token = sessionStorage.getItem("token");
-      if (token) {
-        jwtDecode(token);
-
-        navigate("/admin");
-      } else {
-        navigate("/");
-      }
+      const user = await login(formData);
+      navigate(user.role === "admin" ? "/admin" : "/", { replace: true });
     } catch (e) {
       setError(e.message);
     } finally {
