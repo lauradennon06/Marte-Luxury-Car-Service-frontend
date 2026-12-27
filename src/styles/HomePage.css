@@ -236,6 +236,12 @@ body {
     font-size: min(14vw, 5rem);
   }
 
+  .hero-brand-name {
+    /* Leave room for the script capitals above Safari's text box. */
+    padding-top: 0.25em;
+    margin-top: -0.25em;
+  }
+
   .hero-service-name {
     font-size: min(8vw, 2.75rem);
     margin-top: -0.7em;

@@ -42,11 +42,6 @@ export default function Footer({ rideLink }) {
                 Contact
               </NavLink>
             </li>
-            <li>
-              <NavLink to="/view-rides" className="footer-nav-link">
-                View Rides
-              </NavLink>
-            </li>
           </ul>
         </nav>
 

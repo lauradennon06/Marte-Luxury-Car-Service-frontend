@@ -32,6 +32,12 @@
 }
 
 @media (max-width: 37.5rem) {
+  .contact-container {
+    width: 100%;
+    padding: 3.5rem 8vw;
+    border-radius: 50%;
+  }
+
   .contact-intro {
     width: min(100%, 6.75em);
     margin-inline: auto;

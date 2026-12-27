@@ -61,9 +61,10 @@ export default function ViewRidesByPhone() {
   return (
     <div className="view-rides-container">
       <div className="view-rides-content">
-        <h1>View Your Bookings</h1>
+        <h1>Frequent flyer of ours?</h1>
         <p className="view-rides-subtitle">
-          Enter the phone number you used to book to see your upcoming and past rides.
+          Enter the phone number you used when booking to view your past and
+          upcoming rides.
         </p>
 
         <form onSubmit={handleSearch} className="phone-search-form">
