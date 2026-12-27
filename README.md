@@ -40,7 +40,7 @@ host and path match; do not apply the card policy globally or to Google Maps pag
   "headers": [
     {
       "key": "Content-Security-Policy",
-      "value": "default-src 'self'; script-src 'self' https://sandbox.web.squarecdn.com; frame-src https://sandbox.web.squarecdn.com; connect-src 'self' https://sandbox.web.squarecdn.com https://marte-backend-staging.vercel.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+      "value": "default-src 'self'; script-src 'self' https://sandbox.web.squarecdn.com; frame-src https://sandbox.web.squarecdn.com; connect-src 'self' https://sandbox.web.squarecdn.com https://marte-backend-staging.vercel.app https://pci-connect.squareupsandbox.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://sandbox.web.squarecdn.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
     },
     { "key": "Referrer-Policy", "value": "no-referrer" },
     { "key": "Cache-Control", "value": "no-store" }
