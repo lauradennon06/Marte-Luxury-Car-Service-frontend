@@ -108,6 +108,8 @@ The homepage keeps its 920px composition on phones. Contact, ride requests, admi
 
 For pickup and drop-off suggestions and driving directions, enable Maps JavaScript API, Places API (New), and Maps Embed API in a billing-enabled Google Cloud project. Restrict a browser key to those APIs and your website referrers (including `http://localhost:5173/*` for development). Set `VITE_GOOGLE_MAPS_API_KEY` in `.env.local` and restart Vite or rebuild. Vite browser keys are visible to visitors; never use a server key. Without a key, manual address entry remains available.
 
+The inline Places Autocomplete Data API list uses a separate session per address search and requests only `formattedAddress` on selection. The booking and route preview use the selected prediction text or the manually entered address. Use **Enter manually** to turn off suggestions. For local testing use `http://localhost:5173/request-ride`; `127.0.0.1` and other ports are different referrers. For phone testing use a separate development browser key restricted to the exact LAN origin and the same three APIs, not a wider production allowlist.
+
 Choose a suggestion or enter each address manually, then select **Preview route on Google Maps**. Invoice delivery is a preference for manual invoicing, separate from ride SMS consent. Apply backend migration 006 before using the updated form.
 
 On `/view-rides` (View Your Bookings), results are grouped by New York pickup time: upcoming rides first (soonest first), then past rides (most recent first). The Upcoming count appears first even when zero. The desktop search controls sit side by side and ride details use two columns. At 700px and below, both switch to a single column with touch-sized controls.

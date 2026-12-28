@@ -171,13 +171,65 @@
   cursor: wait;
 }
 
-.ride-form gmp-place-autocomplete {
-  display: block;
+.ride-form .address-input {
+  position: relative;
+}
+
+.address-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
   width: 100%;
-  color-scheme: light;
-  font: inherit;
+  background: white;
   border: 1px solid #908880;
   border-radius: 2px;
+  box-shadow: 0 4px 12px rgb(50 50 50 / 16%);
+}
+
+.address-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(10.5rem, 35dvh);
+  overflow-y: auto;
+}
+
+.address-results li {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--primary-beige);
+  font: 0.9rem/1.35 "Lato", sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.address-results li:hover,
+.address-results li[aria-selected="true"] {
+  background: var(--primary-beige);
+  box-shadow: inset 3px 0 var(--home-coral);
+}
+
+.address-attribution {
+  padding: 6px 10px;
+  text-align: right;
+  white-space: nowrap;
+  color: #5e5e5e;
+  font: 400 12px/1.4 Roboto, "Lato", sans-serif;
+}
+
+.address-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.address-status {
+  overflow-wrap: anywhere;
 }
 
 .address-notice,
@@ -573,4 +625,8 @@
 }
 
 
-/* iPhone Viewport (440px) */
+@media (max-width: 768px), (pointer: coarse) {
+  .ride-form .form-group :is(input:not([type="checkbox"]), select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+}
